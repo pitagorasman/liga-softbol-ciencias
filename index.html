@@ -716,7 +716,7 @@
             if (p.k === null || p.k === undefined) p.k = 0;
         }
 
-        // CUADRO DE SEMIFINALES Y FINAL ESTILO CHAMPIONS LEAGUE EN PANTALLA INICIAL
+// CUADRO DE SEMIFINALES Y FINAL CON LOGOS OFICIALES EN PANTALLA INICIAL
         function renderSemifinalBracket() {
             let bracketEl = document.getElementById('semifinalBracketContainer');
             if (!bracketEl) {
@@ -739,19 +739,26 @@
             const s2HomeW = s2Fin && semi2.scoreHome > semi2.scoreVisitor;
             const s2VisW  = s2Fin && semi2.scoreVisitor > semi2.scoreHome;
 
-            const finalist1 = s1Fin ? (s1HomeW ? teamNames[semi1.homeIdx] : teamNames[semi1.visitorIdx]) : 'Ganador Llave 1';
-            const finalist2 = s2Fin ? (s2HomeW ? teamNames[semi2.homeIdx] : teamNames[semi2.visitorIdx]) : 'Ganador Llave 2';
+            const finalist1Idx = s1Fin ? (s1HomeW ? semi1.homeIdx : semi1.visitorIdx) : null;
+            const finalist2Idx = s2Fin ? (s2HomeW ? semi2.homeIdx : semi2.visitorIdx) : null;
 
-            const getBadge = (idx) => {
-                const colors = {
-                    1: 'from-orange-500 to-amber-600 border-orange-300',
-                    2: 'from-blue-600 to-indigo-700 border-blue-300',
-                    3: 'from-teal-500 to-emerald-700 border-teal-300',
-                    4: 'from-red-600 to-rose-800 border-red-300',
-                    5: 'from-purple-600 to-slate-800 border-purple-300'
-                };
+            const finalist1 = finalist1Idx ? teamNames[finalist1Idx] : 'Ganador Llave 1';
+            const finalist2 = finalist2Idx ? teamNames[finalist2Idx] : 'Ganador Llave 2';
+
+            const teamLogos = {
+                1: 'Vintage Denim Apparel Logo (1).png',
+                3: 'Logo Humanidades.png',
+                4: 'LOGO FACES.png',
+                5: 'Logo Derecho.png'
+            };
+
+            const getBadge = (idx, sizeClass = "w-11 h-11 sm:w-12 sm:h-12") => {
+                const logoSrc = teamLogos[idx];
+                if (logoSrc) {
+                    return `<img src="${logoSrc}" alt="${teamNames[idx] || 'Logo'}" class="${sizeClass} rounded-full bg-white p-1 border-2 border-orange-400 object-contain shadow-lg shrink-0">`;
+                }
                 const initials = (teamNames[idx] || 'EQ').substring(0, 2).toUpperCase();
-                return `<div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br ${colors[idx] || 'from-slate-600 to-slate-800'} border-2 flex items-center justify-center font-black text-white text-xs sm:text-sm shadow-lg shrink-0">${initials}</div>`;
+                return `<div class="${sizeClass} rounded-full bg-gradient-to-br from-slate-600 to-slate-800 border-2 border-slate-400 flex items-center justify-center font-black text-white text-xs sm:text-sm shadow-lg shrink-0">${initials}</div>`;
             };
 
             bracketEl.innerHTML = `
@@ -862,11 +869,13 @@
 
                     <!-- BANNER DE LA GRAN FINAL -->
                     <div class="relative z-10 mt-8 pt-5 border-t border-white/10 flex flex-col sm:flex-row items-center justify-center gap-3 text-center">
-                        <span class="text-xs font-bold text-slate-300 uppercase tracking-wider"> duelo por el campeonato:</span>
+                        <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Duelo por el campeonato:</span>
                         <div class="flex items-center gap-3 bg-white/10 px-5 py-2 rounded-2xl border border-white/20">
+                            ${finalist1Idx ? getBadge(finalist1Idx, "w-7 h-7") : ''}
                             <span class="font-black text-sm sm:text-base ${s1Fin ? 'text-amber-400' : 'text-slate-300'}">${finalist1}</span>
                             <span class="text-xs font-black text-orange-500 bg-white px-2 py-0.5 rounded-full">VS</span>
                             <span class="font-black text-sm sm:text-base ${s2Fin ? 'text-amber-400' : 'text-slate-300'}">${finalist2}</span>
+                            ${finalist2Idx ? getBadge(finalist2Idx, "w-7 h-7") : ''}
                         </div>
                     </div>
                 </div>
