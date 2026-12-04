@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Anotador Oficial | Liga de Sóftbol Ciencias UCV</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Librerías para generar PDF oficial en el cliente -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    body { -webkit-tap-highlight-color: transparent; font-family: system-ui, -apple-system, sans-serif; }
+    .base-active { fill: #f59e0b; stroke: #ffffff; stroke-width: 3; }
+    .base-empty { fill: #1e293b; stroke: #94a3b8; stroke-width: 2; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-20">
+    <div>
+      <h1 class="font-bold text-base sm:text-lg text-amber-400 leading-tight">⚾ Anotador Sóftbol Ciencias</h1>
+      <p id="header-subtitle" class="text-xs text-slate-400">Configuración de Nuevo Juego</p>
+    </div>
+    <div class="flex gap-2">
+      <button id="btn-new-game" onclick="confirmReset()" class="hidden text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700">
+        Nuevo
+      </button>
+      <button id="btn-finish-game" onclick="finishAndExport()" class="hidden text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1.5 rounded-lg shadow">
+        Finalizar y Exportar
+      </button>
+    </div>
+  </header>
+
+  <!-- VISTA 1: CONFIGURACIÓN PRE-JUEGO -->
+  <main id="setup-view" class="flex-1 max-w-4xl w-full mx-auto p-4 space-y-6">
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
+      <h2 class="font-semibold text-amber-400 text-sm uppercase tracking-wider">Datos del Encuentro</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">ID / Jornada</label>
+          <input id="cfg-game-id" type="text" value="JUEGO-01" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Fecha</label>
+          <input id="cfg-date" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Conteo Inicial</label>
+          <select id="cfg-count" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400">
+            <option value="0-0">0 Bolas - 0 Strikes</option>
+            <option value="1-1" selected>1 Bola - 1 Strike (Sóftbol)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Equipo Visitante (Batea Primero)</label>
+          <input id="cfg-away-name" type="text" value="Ciencias" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm font-semibold focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Equipo Home Club (Cierra)</label>
+          <input id="cfg-home-name" type="text" value="FaCES" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm font-semibold focus:outline-none focus:border-amber-400" />
+        </div>
+      </div>
+      <p class="text-xs text-slate-400 bg-slate-800/60 p-2.5 rounded-lg border border-slate-700/60">
+        📌 <strong>Reglas activas:</strong> 7 Innings reglamentarios • Foul con 2 strikes es Out automático • Lineup de 9 hasta 11 bateadores.
+      </p>
+    </div>
+
+    <!-- LINEUPS HASTA 11 BATEADORES -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- VISITANTE -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+        <div class="flex justify-between items-center">
+          <h3 class="font-semibold text-sm text-sky-400">Lineup Visitante (Máx. 11)</h3>
+          <button onclick="fillDemoLineup('away')" class="text-xs text-slate-400 hover:text-white underline">Llenar demo</button>
+        </div>
+        <div id="away-lineup-inputs" class="space-y-2"></div>
+        <div class="pt-2 border-t border-slate-800">
+          <label class="block text-xs text-slate-400 mb-1">Lanzador Abridor Visitante</label>
+          <input id="away-pitcher-name" type="text" placeholder="Nombre del Pitcher" value="Pitcher Visitante" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm" />
+        </div>
+      </div>
+
+      <!-- HOME CLUB -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+        <div class="flex justify-between items-center">
+          <h3 class="font-semibold text-sm text-amber-400">Lineup Home Club (Máx. 11)</h3>
+          <button onclick="fillDemoLineup('home')" class="text-xs text-slate-400 hover:text-white underline">Llenar demo</button>
+        </div>
+        <div id="home-lineup-inputs" class="space-y-2"></div>
+        <div class="pt-2 border-t border-slate-800">
+          <label class="block text-xs text-slate-400 mb-1">Lanzador Abridor Home Club</label>
+          <input id="home-pitcher-name" type="text" placeholder="Nombre del Pitcher" value="Pitcher Home" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5 text-sm" />
+        </div>
+      </div>
+    </div>
+
+    <button onclick="startGame()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3.5 rounded-xl text-base shadow-lg transition">
+      Iniciar Juego ▶
+    </button>
+  </main>
+
+  <!-- VISTA 2: ANOTACIÓN EN VIVO -->
+  <main id="game-view" class="hidden flex-1 max-w-5xl w-full mx-auto p-3 space-y-3">
+
+    <!-- MARCADOR POR INNINGS (LINE SCORE) -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 overflow-x-auto">
+      <table class="w-full text-center text-xs sm:text-sm">
+        <thead>
+          <tr class="text-slate-400 border-b border-slate-800" id="linescore-header"></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/60 font-mono">
+          <tr id="linescore-away"></tr>
+          <tr id="linescore-home"></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- PANEL CENTRAL: DIAMANTE + CONTEO + ACCIONES -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+
+      <!-- COLUMNA IZQUIERDA: SITUACIÓN Y DIAMANTE -->
+      <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between">
+        <div class="flex justify-between items-center">
+          <span id="inning-badge" class="bg-amber-500/20 text-amber-400 border border-amber-500/40 font-bold px-3 py-1 rounded-full text-xs">
+            ▲ 1er Inning
+          </span>
+          <div class="flex items-center gap-3 text-sm font-bold">
+            <span class="text-sky-400">B: <span id="count-balls">1</span></span>
+            <span class="text-amber-400">S: <span id="count-strikes">1</span></span>
+            <span class="text-rose-500">O: <span id="count-outs">0</span></span>
+          </div>
+        </div>
+
+        <!-- DIAMANTE INTERACTIVO SVG -->
+        <div class="my-3 flex flex-col items-center">
+          <svg viewBox="0 0 220 200" class="w-52 h-48 select-none">
+            <!-- Líneas del cuadro -->
+            <polygon points="110,25 185,100 110,175 35,100" fill="none" stroke="#334155" stroke-width="3" />
+            <!-- Home Plate -->
+            <polygon points="110,182 103,175 103,168 117,168 117,175" fill="#cbd5e1" />
+            <!-- 2da Base -->
+            <g onclick="toggleRunner(1)" class="cursor-pointer">
+              <rect x="97" y="12" width="26" height="26" transform="rotate(45 110 25)" id="svg-base-2" class="base-empty" />
+              <text x="110" y="29" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">2B</text>
+            </g>
+            <!-- 3ra Base -->
+            <g onclick="toggleRunner(2)" class="cursor-pointer">
+              <rect x="22" y="87" width="26" height="26" transform="rotate(45 35 100)" id="svg-base-3" class="base-empty" />
+              <text x="35" y="104" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">3B</text>
+            </g>
+            <!-- 1ra Base -->
+            <g onclick="toggleRunner(0)" class="cursor-pointer">
+              <rect x="172" y="87" width="26" height="26" transform="rotate(45 185 100)" id="svg-base-1" class="base-empty" />
+              <text x="185" y="104" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">1B</text>
+            </g>
+          </svg>
+          <p id="runners-info" class="text-xs text-slate-400 text-center">Bases limpias (Toca una base para activar/quitar corredor)</p>
+        </div>
+
+        <!-- CONTROLES DE CORREDORES EN BASE -->
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
+          <button onclick="advanceAllRunnersOneBase()" class="bg-slate-800 hover:bg-slate-700 text-xs py-2 px-2 rounded-lg border border-slate-700">
+            🏃 Avanzar Corredores (+1)
+          </button>
+          <button onclick="scoreRunnerFromThird()" class="bg-emerald-900/50 hover:bg-emerald-800/60 text-emerald-300 text-xs py-2 px-2 rounded-lg border border-emerald-700/50">
+            🏠 Anotar desde 3B (+1 C)
+          </button>
+        </div>
+      </div>
+
+      <!-- COLUMNA DERECHA: BATEADOR ACTUAL Y BOTONERA -->
+      <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-4">
+        <!-- INFO BATEADOR Y PITCHER -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-800/70 p-3 rounded-lg border border-slate-700/70">
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-amber-400 font-semibold">Al Bate</span>
+            <p id="current-batter-display" class="text-base font-bold text-white">#1 Bateador</p>
+            <p id="current-batter-stats" class="text-xs text-slate-400">Hoy: 0-0</p>
+          </div>
+          <div class="sm:text-right">
+            <span class="text-[11px] uppercase tracking-wider text-sky-400 font-semibold">Lanzando</span>
+            <p id="current-pitcher-display" class="text-sm font-semibold text-slate-200">Pitcher</p>
+            <button onclick="changePitcherModal()" class="text-[11px] text-amber-400 underline">Cambiar Pitcher</button>
+          </div>
+        </div>
+
+        <!-- BOTONES DE PITCHEO (BOLAS / STRIKES / FOUL) -->
+        <div>
+          <p class="text-xs text-slate-400 mb-1.5 font-semibold">Conteo de Pitcheos</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button onclick="recordPitch('ball')" class="bg-sky-600 hover:bg-sky-500 text-white font-bold py-3 rounded-xl text-sm shadow">
+              Bola
+            </button>
+            <button onclick="recordPitch('strike')" class="bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 rounded-xl text-sm shadow">
+              Strike
+            </button>
+            <button onclick="recordPitch('foul')" class="bg-orange-600 hover:bg-orange-500 text-white font-bold py-3 rounded-xl text-sm shadow">
+              Foul <span class="block text-[10px] font-normal">(2S = Out)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- BOTONES DE RESULTADO DE TURNO -->
+        <div>
+          <p class="text-xs text-slate-400 mb-1.5 font-semibold">Batazos / Resultado del Turno</p>
+          <div class="grid grid-cols-4 gap-2">
+            <button onclick="recordAtBat('1B')" class="bg-emerald-600 hover:bg-emerald-500 font-bold py-3 rounded-xl text-sm">1B (Hit)</button>
+            <button onclick="recordAtBat('2B')" class="bg-emerald-600 hover:bg-emerald-500 font-bold py-3 rounded-xl text-sm">2B (Doble)</button>
+            <button onclick="recordAtBat('3B')" class="bg-emerald-600 hover:bg-emerald-500 font-bold py-3 rounded-xl text-sm">3B (Triple)</button>
+            <button onclick="recordAtBat('HR')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-3 rounded-xl text-sm">HR (Jonrón)</button>
+
+            <button onclick="recordAtBat('GO')" class="bg-rose-700 hover:bg-rose-600 font-bold py-3 rounded-xl text-xs sm:text-sm">Roletazo Out</button>
+            <button onclick="recordAtBat('FO')" class="bg-rose-700 hover:bg-rose-600 font-bold py-3 rounded-xl text-xs sm:text-sm">Elevado Out</button>
+            <button onclick="recordAtBat('DP')" class="bg-rose-800 hover:bg-rose-700 font-bold py-3 rounded-xl text-xs sm:text-sm">Doble Play</button>
+            <button onclick="recordAtBat('E')" class="bg-indigo-600 hover:bg-indigo-500 font-bold py-3 rounded-xl text-xs sm:text-sm">Error Def.</button>
+          </div>
+        </div>
+
+        <!-- ACCIONES AUXILIARES Y DESHACER -->
+        <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800">
+          <button onclick="undoLastAction()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold py-2.5 px-3 rounded-xl text-xs border border-slate-700">
+            ↩ Deshacer Última Jugada
+          </button>
+          <button onclick="placeTieBreakerRunner()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 py-2.5 px-3 rounded-xl text-xs border border-slate-700" title="Coloca corredor en 2da base para entradas extras">
+            ⚡ Corredor en 2B (Extra Inning)
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOX SCORE EN VIVO Y BITÁCORA -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <div class="lg:col-span-8 bg-slate-900 border border-slate-800 rounded-xl p-3 overflow-x-auto">
+        <div class="flex justify-between items-center mb-2">
+          <h3 class="text-xs font-bold uppercase text-slate-400">Box Score del Equipo al Bate</h3>
+          <span id="batting-team-label" class="text-xs font-bold text-amber-400"></span>
+        </div>
+        <table class="w-full text-left text-xs">
+          <thead>
+            <tr class="text-slate-400 border-b border-slate-800">
+              <th class="py-1.5">#</th>
+              <th>Jugador</th>
+              <th>Pos</th>
+              <th class="text-center">VB</th>
+              <th class="text-center">C</th>
+              <th class="text-center">H</th>
+              <th class="text-center">2B</th>
+              <th class="text-center">3B</th>
+              <th class="text-center">HR</th>
+              <th class="text-center">CI</th>
+              <th class="text-center">BB</th>
+              <th class="text-center">K</th>
+            </tr>
+          </thead>
+          <tbody id="live-boxscore-body" class="divide-y divide-slate-800/60"></tbody>
+        </table>
+      </div>
+
+      <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col max-h-72">
+        <h3 class="text-xs font-bold uppercase text-slate-400 mb-2">Últimas Jugadas</h3>
+        <ul id="play-log-list" class="space-y-1.5 overflow-y-auto text-xs text-slate-300 flex-1"></ul>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const POSITIONS = ['P', 'C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'SF', 'EP'];
+    const STORAGE_KEY = 'liga_softbol_ciencias_game_state_v1';
+
+    let gameState = null;
+    let historyStack = [];
+
+    // Inicializar formularios de lineup (hasta 11 bateadores)
+    function initSetupInputs() {
+      document.getElementById('cfg-date').valueAsDate = new Date();
+      ['away', 'home'].forEach(side => {
+        const container = document.getElementById(`${side}-lineup-inputs`);
+        container.innerHTML = '';
+        for (let i = 0; i < 11; i++) {
+          const defaultPos = POSITIONS[i] || 'EP';
+          const requiredBadge = i < 9 ? 'text-slate-300' : 'text-amber-400/80';
+          container.innerHTML += `
+            <div class="flex items-center gap-2">
+              <span class="w-5 text-xs font-mono ${requiredBadge}">${i + 1}.</span>
+              <input id="${side}-player-name-${i}" type="text" placeholder="${i < 9 ? 'Bateador Titular' : 'Bateador Extra (Opcional)'}"
+                class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-amber-400" />
+              <select id="${side}-player-pos-${i}" class="w-16 bg-slate-800 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs">
+                ${POSITIONS.map(p => `<option value="${p}" ${p === defaultPos ? 'selected' : ''}>${p}</option>`).join('')}
+              </select>
+            </div>
+          `;
+        }
+      });
+
+      // Verificar si hay un juego guardado en curso
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        gameState = JSON.parse(saved);
+        showGameView();
+        renderAll();
+      }
+    }
+
+    function fillDemoLineup(side) {
+      const prefix = side === 'away' ? 'Jugador Vis' : 'Jugador Loc';
+      for (let i = 0; i < 10; i++) {
+        document.getElementById(`${side}-player-name-${i}`).value = `${prefix} ${i + 1}`;
+      }
+    }
+
+    function startGame() {
+      const awayName = document.getElementById('cfg-away-name').value.trim() || 'Visitante';
+      const homeName = document.getElementById('cfg-home-name').value.trim() || 'Home Club';
+      const gameId = document.getElementById('cfg-game-id').value.trim() || 'JUEGO-01';
+      const date = document.getElementById('cfg-date').value;
+      const initialCount = document.getElementById('cfg-count').value;
+
+      const buildLineup = (side) => {
+        const players = [];
+        for (let i = 0; i < 11; i++) {
+          const name = document.getElementById(`${side}-player-name-${i}`).value.trim();
+          const pos = document.getElementById(`${side}-player-pos-${i}`).value;
+          if (name) {
+            players.push({
+              order: players.length + 1,
+              id: `${side.toUpperCase()}-${players.length + 1}`,
+              name,
+              pos,
+              stats: { AB: 0, R: 0, H: 0, '2B': 0, '3B': 0, HR: 0, RBI: 0, BB: 0, SO: 0 }
+            });
+          }
+        }
+        return players;
+      };
+
+      const awayLineup = buildLineup('away');
+      const homeLineup = buildLineup('home');
+
+      if (awayLineup.length < 9 || homeLineup.length < 9) {
+        alert('Debes ingresar al menos 9 bateadores por cada equipo para iniciar el juego.');
+        return;
+      }
+
+      const [initBalls, initStrikes] = initialCount.split('-').map(Number);
+
+      gameState = {
+        meta: {
+          league: 'Liga de Sóftbol Interestudiantil Ciencias UCV',
+          gameId,
+          date,
+          regulationInnings: 7,
+          initialCount,
+          foulTwoStrikesOut: true,
+          status: 'en_curso'
+        },
+        teams: {
+          away: {
+            name: awayName,
+            lineup: awayLineup,
+            batterIndex: 0,
+            innings: [0, 0, 0, 0, 0, 0, 0],
+            runs: 0,
+            hits: 0,
+            errors: 0,
+            pitchers: [{
+              name: document.getElementById('away-pitcher-name').value.trim() || 'Pitcher Visitante',
+              outsRecorded: 0, H: 0, R: 0, BB: 0, SO: 0, HR: 0
+            }]
+          },
+          home: {
+            name: homeName,
+            lineup: homeLineup,
+            batterIndex: 0,
+            innings: [0, 0, 0, 0, 0, 0, 0],
+            runs: 0,
+            hits: 0,
+            errors: 0,
+            pitchers: [{
+              name: document.getElementById('home-pitcher-name').value.trim() || 'Pitcher Home',
+              outsRecorded: 0, H: 0, R: 0, BB: 0, SO: 0, HR: 0
+            }]
+          }
+        },
+        live: {
+          inning: 1,
+          half: 'top', // 'top' = batea visitante, 'bottom' = batea home club
+          balls: initBalls,
+          strikes: initStrikes,
+          outs: 0,
+          bases: [null, null, null] // [1B, 2B, 3B] guardan { id, name }
+        },
+        playByPlay: []
+      };
+
+      historyStack = [];
+      saveState();
+      showGameView();
+      renderAll();
+    }
+
+    function showGameView() {
+      document.getElementById('setup-view').classList.add('hidden');
+      document.getElementById('game-view').classList.remove('hidden');
+      document.getElementById('btn-new-game').classList.remove('hidden');
+      document.getElementById('btn-finish-game').classList.remove('hidden');
+      document.getElementById('header-subtitle').textContent = `${gameState.teams.away.name} vs ${gameState.teams.home.name} • ${gameState.meta.gameId}`;
+    }
+
+    function pushHistory() {
+      historyStack.push(JSON.stringify(gameState));
+      if (historyStack.length > 40) historyStack.shift();
+    }
+
+    function undoLastAction() {
+      if (historyStack.length === 0) {
+        alert('No hay jugadas previas para deshacer.');
+        return;
+      }
+      gameState = JSON.parse(historyStack.pop());
+      saveState();
+      renderAll();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(gameState));
+    }
+
+    function getBattingSide() {
+      return gameState.live.half === 'top' ? 'away' : 'home';
+    }
+
+    function getFieldingSide() {
+      return gameState.live.half === 'top' ? 'home' : 'away';
+    }
+
+    function getCurrentBatter() {
+      const side = getBattingSide();
+      const team = gameState.teams[side];
+      return team.lineup[team.batterIndex % team.lineup.length];
+    }
+
+    function getCurrentPitcher() {
+      const side = getFieldingSide();
+      const pitchers = gameState.teams[side].pitchers;
+      return pitchers[pitchers.length - 1];
+    }
+
+    function resetCount() {
+      const [b, s] = gameState.meta.initialCount.split('-').map(Number);
+      gameState.live.balls = b;
+      gameState.live.strikes = s;
+    }
+
+    function nextBatter() {
+      const side = getBattingSide();
+      gameState.teams[side].batterIndex = (gameState.teams[side].batterIndex + 1) % gameState.teams[side].lineup.length;
+      resetCount();
+    }
+
+    function addLog(text) {
+      const prefix = `${gameState.live.half === 'top' ? '▲' : '▼'}${gameState.live.inning}`;
+      gameState.playByPlay.unshift(`[${prefix}] ${text}`);
+    }
+
+    function scoreRunner(runnerObj) {
+      if (!runnerObj) return;
+      const batSide = getBattingSide();
+      const fldSide = getFieldingSide();
+      const team = gameState.teams[batSide];
+      const inningIdx = gameState.live.inning - 1;
+
+      while (team.innings.length <= inningIdx) team.innings.push(0);
+      team.innings[inningIdx] += 1;
+      team.runs += 1;
+
+      const player = team.lineup.find(p => p.id === runnerObj.id);
+      if (player) player.stats.R += 1;
+
+      getCurrentPitcher().R += 1;
+    }
+
+    // MANEJO DE PITCHEOS (BOLA, STRIKE, FOUL EN 2 STRIKES = OUT)
+    function recordPitch(type) {
+      pushHistory();
+      const batter = getCurrentBatter();
+      const pitcher = getCurrentPitcher();
+
+      if (type === 'ball') {
+        gameState.live.balls += 1;
+        if (gameState.live.balls >= 4) {
+          batter.stats.BB += 1;
+          pitcher.BB += 1;
+          addLog(`${batter.name} recibe Base por Bolas (BB).`);
+          advanceWalk();
+          nextBatter();
+        }
+      } else if (type === 'strike') {
+        gameState.live.strikes += 1;
+        if (gameState.live.strikes >= 3) {
+          batter.stats.AB += 1;
+          batter.stats.SO += 1;
+          pitcher.SO += 1;
+          addLog(`${batter.name} se poncha (K).`);
+          recordOut();
+          nextBatter();
+        }
+      } else if (type === 'foul') {
+        if (gameState.live.strikes < 2) {
+          gameState.live.strikes += 1;
+        } else {
+          // Regla de Sóftbol: Foul con 2 strikes es OUT automático
+          batter.stats.AB += 1;
+          batter.stats.SO += 1;
+          pitcher.SO += 1;
+          addLog(`${batter.name} es OUT por Foul en 2 strikes.`);
+          recordOut();
+          nextBatter();
+        }
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function advanceWalk() {
+      const batter = getCurrentBatter();
+      const b = gameState.live.bases;
+      let rbi = 0;
+
+      if (b[0] && b[1] && b[2]) {
+        scoreRunner(b[2]);
+        rbi = 1;
+        b[2] = b[1];
+        b[1] = b[0];
+        b[0] = { id: batter.id, name: batter.name };
+      } else if (b[0] && b[1]) {
+        b[2] = b[1];
+        b[1] = b[0];
+        b[0] = { id: batter.id, name: batter.name };
+      } else if (b[0]) {
+        b[1] = b[0];
+        b[0] = { id: batter.id, name: batter.name };
+      } else {
+        b[0] = { id: batter.id, name: batter.name };
+      }
+
+      if (rbi > 0) {
+        batter.stats.RBI += rbi;
+        addLog(`Carrera forzada de caballito (+1 CI para ${batter.name}).`);
+      }
+    }
+
+    // MANEJO DE BATAZOS Y OUTS
+    function recordAtBat(result) {
+      pushHistory();
+      const batSide = getBattingSide();
+      const fldSide = getFieldingSide();
+      const batter = getCurrentBatter();
+      const pitcher = getCurrentPitcher();
+      const b = gameState.live.bases;
+      let runsThisPlay = 0;
+
+      if (['1B', '2B', '3B', 'HR'].includes(result)) {
+        batter.stats.AB += 1;
+        batter.stats.H += 1;
+        gameState.teams[batSide].hits += 1;
+        pitcher.H += 1;
+
+        if (result === '1B') {
+          if (b[2]) { scoreRunner(b[2]); runsThisPlay++; b[2] = null; }
+          if (b[1]) { b[2] = b[1]; b[1] = null; }
+          if (b[0]) { b[1] = b[0]; }
+          b[0] = { id: batter.id, name: batter.name };
+        } else if (result === '2B') {
+          batter.stats['2B'] += 1;
+          if (b[2]) { scoreRunner(b[2]); runsThisPlay++; b[2] = null; }
+          if (b[1]) { scoreRunner(b[1]); runsThisPlay++; b[1] = null; }
+          if (b[0]) { b[2] = b[0]; b[0] = null; }
+          b[1] = { id: batter.id, name: batter.name };
+        } else if (result === '3B') {
+          batter.stats['3B'] += 1;
+          [0, 1, 2].forEach(i => { if (b[i]) { scoreRunner(b[i]); runsThisPlay++; b[i] = null; } });
+          b[2] = { id: batter.id, name: batter.name };
+        } else if (result === 'HR') {
+          batter.stats.HR += 1;
+          pitcher.HR += 1;
+          [0, 1, 2].forEach(i => { if (b[i]) { scoreRunner(b[i]); runsThisPlay++; b[i] = null; } });
+          scoreRunner({ id: batter.id, name: batter.name });
+          runsThisPlay++;
+        }
+
+        batter.stats.RBI += runsThisPlay;
+        addLog(`${batter.name} conecta ${result}${runsThisPlay > 0 ? ` (+${runsThisPlay} CI)` : ''}.`);
+        nextBatter();
+      } else if (result === 'E') {
+        batter.stats.AB += 1;
+        gameState.teams[fldSide].errors += 1;
+        if (b[2]) { scoreRunner(b[2]); b[2] = null; }
+        if (b[1]) { b[2] = b[1]; b[1] = null; }
+        if (b[0]) { b[1] = b[0]; }
+        b[0] = { id: batter.id, name: batter.name };
+        addLog(`${batter.name} se embasa por Error defensivo.`);
+        nextBatter();
+      } else if (result === 'GO' || result === 'FO') {
+        batter.stats.AB += 1;
+        addLog(`${batter.name} falla con ${result === 'GO' ? 'roletazo' : 'elevado'} out.`);
+        recordOut();
+        nextBatter();
+      } else if (result === 'DP') {
+        batter.stats.AB += 1;
+        if (b[0]) b[0] = null;
+        else if (b[1]) b[1] = null;
+        else if (b[2]) b[2] = null;
+        addLog(`${batter.name} batea para Doble Play.`);
+        recordOut();
+        if (gameState.live.outs > 0) recordOut();
+        nextBatter();
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function recordOut() {
+      gameState.live.outs += 1;
+      getCurrentPitcher().outsRecorded += 1;
+
+      if (gameState.live.outs >= 3) {
+        switchHalfInning();
+      }
+    }
+
+    function switchHalfInning() {
+      gameState.live.outs = 0;
+      gameState.live.bases = [null, null, null];
+      resetCount();
+
+      if (gameState.live.half === 'top') {
+        gameState.live.half = 'bottom';
+        const homeIdx = gameState.live.inning - 1;
+        while (gameState.teams.home.innings.length <= homeIdx) gameState.teams.home.innings.push(0);
+        addLog(`--- Cambio de entrada: Batea ${gameState.teams.home.name} ---`);
+      } else {
+        gameState.live.half = 'top';
+        gameState.live.inning += 1;
+        const awayIdx = gameState.live.inning - 1;
+        while (gameState.teams.away.innings.length <= awayIdx) gameState.teams.away.innings.push(0);
+        addLog(`--- Inicia el Inning ${gameState.live.inning}: Batea ${gameState.teams.away.name} ---`);
+      }
+    }
+
+    // CONTROLES MANUALES DE BASES
+    function toggleRunner(baseIdx) {
+      pushHistory();
+      const b = gameState.live.bases;
+      if (b[baseIdx]) {
+        b[baseIdx] = null;
+      } else {
+        b[baseIdx] = { id: 'MANUAL', name: `Corredor ${baseIdx + 1}B` };
+      }
+      saveState();
+      renderAll();
+    }
+
+    function advanceAllRunnersOneBase() {
+      pushHistory();
+      const b = gameState.live.bases;
+      if (b[2]) { scoreRunner(b[2]); addLog(`${b[2].name} anota desde 3B.`); b[2] = null; }
+      if (b[1]) { b[2] = b[1]; b[1] = null; }
+      if (b[0]) { b[1] = b[0]; b[0] = null; }
+      saveState();
+      renderAll();
+    }
+
+    function scoreRunnerFromThird() {
+      const b = gameState.live.bases;
+      if (!b[2]) {
+        alert('No hay corredor en 3ra base.');
+        return;
+      }
+      pushHistory();
+      scoreRunner(b[2]);
+      addLog(`${b[2].name} anota carrera desde 3B.`);
+      b[2] = null;
+      saveState();
+      renderAll();
+    }
+
+    function placeTieBreakerRunner() {
+      pushHistory();
+      const side = getBattingSide();
+      const team = gameState.teams[side];
+      const prevIdx = (team.batterIndex - 1 + team.lineup.length) % team.lineup.length;
+      const runner = team.lineup[prevIdx];
+      gameState.live.bases[1] = { id: runner.id, name: runner.name };
+      addLog(`Regla Panamericana: ${runner.name} colocado en 2B.`);
+      saveState();
+      renderAll();
+    }
+
+    function changePitcherModal() {
+      const newName = prompt('Nombre del nuevo lanzador:');
+      if (newName && newName.trim()) {
+        pushHistory();
+        const side = getFieldingSide();
+        gameState.teams[side].pitchers.push({
+          name: newName.trim(),
+          outsRecorded: 0, H: 0, R: 0, BB: 0, SO: 0, HR: 0
+        });
+        addLog(`Cambio de lanzador en ${gameState.teams[side].name}: entra ${newName.trim()}.`);
+        saveState();
+        renderAll();
+      }
+    }
+
+    // RENDERIZADO DE INTERFAZ
+    function renderAll() {
+      renderLineScore();
+      renderDiamondAndCount();
+      renderLiveBoxScore();
+      renderPlayLog();
+    }
+
+    function renderLineScore() {
+      const totalCols = Math.max(7, gameState.live.inning);
+      const header = document.getElementById('linescore-header');
+      let hHtml = `<th class="text-left py-1 px-2">Equipo</th>`;
+      for (let i = 1; i <= totalCols; i++) hHtml += `<th class="w-7">${i}</th>`;
+      hHtml += `<th class="w-9 text-amber-400 font-bold border-l border-slate-700">C</th><th class="w-9">H</th><th class="w-9">E</th>`;
+      header.innerHTML = hHtml;
+
+      ['away', 'home'].forEach(side => {
+        const team = gameState.teams[side];
+        const row = document.getElementById(`linescore-${side}`);
+        const isBatting = getBattingSide() === side;
+        let rHtml = `<td class="text-left py-1.5 px-2 font-sans font-bold ${isBatting ? 'text-amber-400' : 'text-slate-200'}">${isBatting ? '▶ ' : ''}${team.name}</td>`;
+        for (let i = 0; i < totalCols; i++) {
+          const val = team.innings[i] !== undefined ? team.innings[i] : '-';
+          rHtml += `<td class="text-slate-300">${val}</td>`;
+        }
+        rHtml += `<td class="font-bold text-amber-400 border-l border-slate-700">${team.runs}</td><td>${team.hits}</td><td>${team.errors}</td>`;
+        row.innerHTML = rHtml;
+      });
+    }
+
+    function renderDiamondAndCount() {
+      const arrow = gameState.live.half === 'top' ? '▲' : '▼';
+      document.getElementById('inning-badge').textContent = `${arrow} Inning ${gameState.live.inning}`;
+      document.getElementById('count-balls').textContent = gameState.live.balls;
+      document.getElementById('count-strikes').textContent = gameState.live.strikes;
+      document.getElementById('count-outs').textContent = gameState.live.outs;
+
+      const b = gameState.live.bases;
+      [0, 1, 2].forEach(idx => {
+        const el = document.getElementById(`svg-base-${idx + 1}`);
+        el.setAttribute('class', b[idx] ? 'base-active' : 'base-empty');
+      });
+
+      const activeNames = [];
+      if (b[0]) activeNames.push(`1B: ${b[0].name}`);
+      if (b[1]) activeNames.push(`2B: ${b[1].name}`);
+      if (b[2]) activeNames.push(`3B: ${b[2].name}`);
+      document.getElementById('runners-info').textContent = activeNames.length ? activeNames.join(' | ') : 'Bases limpias (Toca una base para activar/quitar corredor)';
+
+      const batter = getCurrentBatter();
+      document.getElementById('current-batter-display').textContent = `#${batter.order} ${batter.name} (${batter.pos})`;
+      document.getElementById('current-batter-stats').textContent = `Hoy: ${batter.stats.H}-${batter.stats.AB} | ${batter.stats.RBI} CI | ${batter.stats.BB} BB`;
+
+      const pitcher = getCurrentPitcher();
+      const ip = `${Math.floor(pitcher.outsRecorded / 3)}.${pitcher.outsRecorded % 3}`;
+      document.getElementById('current-pitcher-display').textContent = `${pitcher.name} (${ip} IP, ${pitcher.SO} K)`;
+    }
+
+    function renderLiveBoxScore() {
+      const side = getBattingSide();
+      const team = gameState.teams[side];
+      document.getElementById('batting-team-label').textContent = team.name;
+      const tbody = document.getElementById('live-boxscore-body');
+
+      tbody.innerHTML = team.lineup.map((p, idx) => {
+        const isCurrent = idx === (team.batterIndex % team.lineup.length);
+        return `
+          <tr class="${isCurrent ? 'bg-amber-500/15 font-semibold text-amber-300' : 'text-slate-300'}">
+            <td class="py-1.5">${p.order}</td>
+            <td>${p.name}</td>
+            <td class="text-slate-400">${p.pos}</td>
+            <td class="text-center">${p.stats.AB}</td>
+            <td class="text-center">${p.stats.R}</td>
+            <td class="text-center">${p.stats.H}</td>
+            <td class="text-center">${p.stats['2B']}</td>
+            <td class="text-center">${p.stats['3B']}</td>
+            <td class="text-center">${p.stats.HR}</td>
+            <td class="text-center">${p.stats.RBI}</td>
+            <td class="text-center">${p.stats.BB}</td>
+            <td class="text-center">${p.stats.SO}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderPlayLog() {
+      const list = document.getElementById('play-log-list');
+      list.innerHTML = gameState.playByPlay.map(item => `<li class="border-b border-slate-800/60 pb-1">${item}</li>`).join('');
+    }
+
+    function confirmReset() {
+      if (confirm('¿Seguro que deseas borrar el juego actual y comenzar uno nuevo?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        location.reload();
+      }
+    }
+
+    // EXPORTACIÓN SIMULTÁNEA: JSON + PDF OFICIAL
+    function finishAndExport() {
+      gameState.meta.status = 'finalizado';
+      gameState.meta.exportedAt = new Date().toISOString();
+      saveState();
+
+      const safeAway = gameState.teams.away.name.replace(/\s+/g, '_');
+      const safeHome = gameState.teams.home.name.replace(/\s+/g, '_');
+      const baseFilename = `${gameState.meta.date}_${gameState.meta.gameId}_${safeAway}_vs_${safeHome}`;
+
+      downloadJSON(baseFilename);
+      downloadPDF(baseFilename);
+    }
+
+    function downloadJSON(baseFilename) {
+      const dataStr = JSON.stringify(gameState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${baseFilename}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadPDF(baseFilename) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'letter' });
+
+      // Encabezado
+      doc.setFontSize(14);
+      doc.setFont('helvetica', 'bold');
+      doc.text('LIGA DE SÓFTBOL INTERESTUDIANTIL - FACULTAD DE CIENCIAS UCV', 14, 15);
+
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Planilla Oficial de Anotación | Juego: ${gameState.meta.gameId} | Fecha: ${gameState.meta.date}`, 14, 21);
+
+      // Line Score Table
+      const totalCols = Math.max(7, gameState.teams.away.innings.length);
+      const lsHead = [['Equipo', ...Array.from({ length: totalCols }, (_, i) => `${i + 1}`), 'C', 'H', 'E']];
+      const lsBody = ['away', 'home'].map(side => {
+        const t = gameState.teams[side];
+        const inns = Array.from({ length: totalCols }, (_, i) => t.innings[i] !== undefined ? t.innings[i] : '-');
+        return [t.name, ...inns, t.runs, t.hits, t.errors];
+      });
+
+      doc.autoTable({
+        startY: 25,
+        head: lsHead,
+        body: lsBody,
+        theme: 'grid',
+        styles: { fontSize: 8, halign: 'center' },
+        columnStyles: { 0: { halign: 'left', fontStyle: 'bold', cellWidth: 45 } },
+        headStyles: { fillColor: [30, 41, 59] }
+      });
+
+      // Tablas de Bateo lado a lado
+      let currentY = doc.lastAutoTable.finalY + 6;
+      const buildBattingTable = (side, startX) => {
+        const t = gameState.teams[side];
+        doc.setFontSize(10);
+        doc.setFont('helvetica', 'bold');
+        doc.text(`Bateo - ${t.name}`, startX, currentY);
+
+        const body = t.lineup.map(p => [
+          p.order, p.name, p.pos, p.stats.AB, p.stats.R, p.stats.H,
+          p.stats['2B'], p.stats['3B'], p.stats.HR, p.stats.RBI, p.stats.BB, p.stats.SO
+        ]);
+
+        doc.autoTable({
+          startY: currentY + 2,
+          margin: { left: startX },
+          tableWidth: 122,
+          head: [['#', 'Jugador', 'Pos', 'VB', 'C', 'H', '2B', '3B', 'HR', 'CI', 'BB', 'K']],
+          body,
+          theme: 'striped',
+          styles: { fontSize: 7, cellPadding: 1.2, halign: 'center' },
+          columnStyles: { 1: { halign: 'left', cellWidth: 34 } },
+          headStyles: { fillColor: [15, 23, 42] }
+        });
+      };
+
+      buildBattingTable('away', 14);
+      const leftFinalY = doc.lastAutoTable.finalY;
+      buildBattingTable('home', 143);
+      const rightFinalY = doc.lastAutoTable.finalY;
+
+      // Pitcheo
+      const pitchY = Math.max(leftFinalY, rightFinalY) + 6;
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'bold');
+      doc.text('Resumen de Pitcheo', 14, pitchY);
+
+      const pitchRows = [];
+      ['away', 'home'].forEach(side => {
+        const t = gameState.teams[side];
+        t.pitchers.forEach(p => {
+          const ip = `${Math.floor(p.outsRecorded / 3)}.${p.outsRecorded % 3}`;
+          pitchRows.push([t.name, p.name, ip, p.H, p.R, p.BB, p.SO, p.HR]);
+        });
+      });
+
+      doc.autoTable({
+        startY: pitchY + 2,
+        head: [['Equipo', 'Lanzador', 'IP', 'H', 'C', 'BB', 'K', 'HR']],
+        body: pitchRows,
+        theme: 'grid',
+        styles: { fontSize: 7.5, halign: 'center' },
+        columnStyles: { 0: { halign: 'left' }, 1: { halign: 'left' } },
+        headStyles: { fillColor: [30, 41, 59] }
+      });
+
+      doc.save(`${baseFilename}.pdf`);
+    }
+
+    initSetupInputs();
+  </script>
+</body>
+</html>
