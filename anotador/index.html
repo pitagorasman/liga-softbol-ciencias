@@ -19,8 +19,8 @@
   <!-- HEADER -->
   <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-20">
     <div>
-      <h1 class="font-bold text-base sm:text-lg text-amber-400 leading-tight">⚾ Anotador Sóftbol Ciencias</h1>
-      <p id="header-subtitle" class="text-xs text-slate-400">Configuración de Nuevo Juego</p>
+      <h1 class="font-bold text-base sm:text-lg text-amber-400 leading-tight">⚾ Anotador Sóftbol Modificado</h1>
+      <p id="header-subtitle" class="text-xs text-slate-400">Configuración Rápida de Juego</p>
     </div>
     <div class="flex gap-2">
       <button id="btn-new-game" onclick="confirmReset()" class="hidden text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700">
@@ -32,11 +32,20 @@
     </div>
   </header>
 
-  <!-- VISTA 1: CONFIGURACIÓN PRE-JUEGO -->
-  <main id="setup-view" class="flex-1 max-w-5xl w-full mx-auto p-4 space-y-6">
+  <!-- VISTA 1: CONFIGURACIÓN RÁPIDA PRE-JUEGO -->
+  <main id="setup-view" class="flex-1 max-w-5xl w-full mx-auto p-4 space-y-5">
     <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
-      <h2 class="font-semibold text-amber-400 text-sm uppercase tracking-wider">Datos del Encuentro</h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="font-semibold text-amber-400 text-sm uppercase tracking-wider">Datos del Encuentro</h2>
+          <p class="text-xs text-slate-400">Puedes iniciar de inmediato y escribir nombres y números de camisa sobre la marcha.</p>
+        </div>
+        <button onclick="startGame()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-2.5 px-5 rounded-xl text-sm shadow-lg transition shrink-0">
+          Iniciar Juego Ya ▶
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
         <div>
           <label class="block text-xs text-slate-400 mb-1">ID / Jornada</label>
           <input id="cfg-game-id" type="text" value="JUEGO-01" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" />
@@ -45,29 +54,35 @@
           <label class="block text-xs text-slate-400 mb-1">Fecha</label>
           <input id="cfg-date" type="date" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-amber-400" />
         </div>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Equipo Visitante (Batea Primero)</label>
+          <label class="block text-xs text-slate-400 mb-1">Equipo Visitante</label>
           <input id="cfg-away-name" type="text" value="Ciencias" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm font-semibold focus:outline-none focus:border-amber-400" />
         </div>
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Equipo Home Club (Cierra)</label>
+          <label class="block text-xs text-slate-400 mb-1">Equipo Home Club</label>
           <input id="cfg-home-name" type="text" value="FaCES" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm font-semibold focus:outline-none focus:border-amber-400" />
         </div>
       </div>
+
       <p class="text-xs text-slate-400 bg-slate-800/60 p-2.5 rounded-lg border border-slate-700/60">
-        📌 <strong>Reglamento activo:</strong> 7 Innings • Conteo <strong>0-0</strong> • Foul con 2 strikes = Out • Sin toque de bola • Lineup hasta 11 bateadores • Sustituciones, Reingreso titular (RE), cambios internos de posición y W/L/SV.
+        📌 <strong>Sóftbol Modificado:</strong> 7 Innings • Conteo <strong>0-0</strong> • Foul con 2 strikes = Out • Boleto Intencional (IBB) • Out por despegar antes • Sin toque • Número de camisa (#) • Pitcheos Totales (PT, Bolas y Strikes).
       </p>
     </div>
 
-    <!-- LINEUPS HASTA 11 BATEADORES + OPCIÓN PITCHER BATEA O NO -->
+    <!-- LINEUPS OPCIONALES AL INICIO -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
       <!-- VISITANTE -->
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
         <div class="flex justify-between items-center">
-          <h3 class="font-semibold text-sm text-sky-400">Roster Visitante</h3>
-          <button onclick="fillDemoLineup('away')" class="text-xs text-slate-400 hover:text-white underline">Llenar demo</button>
+          <h3 class="font-semibold text-sm text-sky-400">Roster Visitante (Opcional ahora)</h3>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-400">Bateadores:</span>
+            <select id="away-lineup-size" class="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs font-bold text-white">
+              <option value="9">9</option>
+              <option value="10" selected>10 (con EP)</option>
+              <option value="11">11 (2 EP)</option>
+            </select>
+          </div>
         </div>
 
         <div class="bg-slate-800/80 p-2.5 rounded-lg border border-slate-700 flex items-center justify-between">
@@ -80,7 +95,10 @@
 
         <div id="away-flex-pitcher-box" class="hidden bg-sky-950/40 border border-sky-800/60 p-2.5 rounded-lg">
           <label class="block text-[11px] font-semibold text-sky-300 mb-1">Pitcher Defensivo (No consume turnos)</label>
-          <input id="away-flex-pitcher-name" type="text" placeholder="Nombre del Lanzador" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" />
+          <div class="flex gap-2">
+            <input id="away-flex-pitcher-jersey" type="text" placeholder="Cam." class="w-14 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-center font-mono" />
+            <input id="away-flex-pitcher-name" type="text" placeholder="Nombre del Lanzador" class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" />
+          </div>
         </div>
 
         <div id="away-lineup-inputs" class="space-y-2"></div>
@@ -89,8 +107,15 @@
       <!-- HOME CLUB -->
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
         <div class="flex justify-between items-center">
-          <h3 class="font-semibold text-sm text-amber-400">Roster Home Club</h3>
-          <button onclick="fillDemoLineup('home')" class="text-xs text-slate-400 hover:text-white underline">Llenar demo</button>
+          <h3 class="font-semibold text-sm text-amber-400">Roster Home Club (Opcional ahora)</h3>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-400">Bateadores:</span>
+            <select id="home-lineup-size" class="bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs font-bold text-white">
+              <option value="9">9</option>
+              <option value="10" selected>10 (con EP)</option>
+              <option value="11">11 (2 EP)</option>
+            </select>
+          </div>
         </div>
 
         <div class="bg-slate-800/80 p-2.5 rounded-lg border border-slate-700 flex items-center justify-between">
@@ -103,7 +128,10 @@
 
         <div id="home-flex-pitcher-box" class="hidden bg-amber-950/30 border border-amber-800/60 p-2.5 rounded-lg">
           <label class="block text-[11px] font-semibold text-amber-300 mb-1">Pitcher Defensivo (No consume turnos)</label>
-          <input id="home-flex-pitcher-name" type="text" placeholder="Nombre del Lanzador" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" />
+          <div class="flex gap-2">
+            <input id="home-flex-pitcher-jersey" type="text" placeholder="Cam." class="w-14 bg-slate-800 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-center font-mono" />
+            <input id="home-flex-pitcher-name" type="text" placeholder="Nombre del Lanzador" class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs" />
+          </div>
         </div>
 
         <div id="home-lineup-inputs" class="space-y-2"></div>
@@ -131,18 +159,24 @@
       </table>
     </div>
 
-    <!-- BARRA DE GESTIÓN DE ROSTER (SUSTITUCIONES, REINGRESO Y CAMBIOS DE POSICIÓN) -->
+    <!-- BARRA DE GESTIÓN DE ROSTER Y EDICIÓN RÁPIDA -->
     <div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
-      <span class="text-xs font-semibold text-slate-400 px-1">Gestión de Roster en Campo:</span>
+      <span class="text-xs font-semibold text-slate-400 px-1">Lineup y Defensiva:</span>
       <div class="flex flex-wrap gap-2">
-        <button onclick="openSubstitutionModal('away')" class="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
-          🔁 Cambios / Reingreso (<span id="lbl-sub-away">Vis</span>)
+        <button onclick="openEditRosterModal('away')" class="bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+          ✏️ Nombres / # (<span id="lbl-edit-away">Vis</span>)
         </button>
-        <button onclick="openSubstitutionModal('home')" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
-          🔁 Cambios / Reingreso (<span id="lbl-sub-home">Loc</span>)
+        <button onclick="openEditRosterModal('home')" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+          ✏️ Nombres / # (<span id="lbl-edit-home">Loc</span>)
+        </button>
+        <button onclick="openSubstitutionModal('away')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
+          🔁 Cambios / RE (<span id="lbl-sub-away">Vis</span>)
+        </button>
+        <button onclick="openSubstitutionModal('home')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs">
+          🔁 Cambios / RE (<span id="lbl-sub-home">Loc</span>)
         </button>
         <button onclick="openPositionsModal()" class="bg-indigo-950/70 hover:bg-indigo-900/70 text-indigo-300 border border-indigo-700/60 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
-          🔄 Posiciones Defensivas (<span id="lbl-def-team">Defensa</span>)
+          🔄 Posiciones (<span id="lbl-def-team">Defensa</span>)
         </button>
       </div>
     </div>
@@ -201,7 +235,7 @@
               🚫 Atrapado Rob. (CS)
             </button>
             <button onclick="openRunnerActionModal('OBR')" class="bg-slate-800 hover:bg-slate-700 text-rose-300 text-xs py-1.5 px-2 rounded-lg border border-slate-700">
-              Out en Base / Pickoff
+              ⚠️ Salió Antes (Out Regla)
             </button>
             <button onclick="scoreRunnerFromThird()" class="bg-emerald-950 hover:bg-emerald-900 text-emerald-300 text-xs py-1.5 px-2 rounded-lg border border-emerald-800/60">
               🏠 Anotar desde 3B
@@ -210,25 +244,34 @@
         </div>
       </div>
 
-      <!-- DERECHA: BATEADOR, ZONA Y BOTONERA OFENSIVA (SIN TOQUE DE BOLA) -->
+      <!-- DERECHA: BATEADOR, ZONA Y BOTONERA OFENSIVA -->
       <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
         <!-- BATEADOR Y PITCHER -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-800/70 p-2.5 rounded-lg border border-slate-700/70">
           <div>
-            <span class="text-[10px] uppercase tracking-wider text-amber-400 font-semibold">Al Bate</span>
-            <p id="current-batter-display" class="text-sm sm:text-base font-bold text-white">#1 Bateador</p>
+            <div class="flex items-center gap-2">
+              <span class="text-[10px] uppercase tracking-wider text-amber-400 font-semibold">Al Bate</span>
+              <button onclick="quickEditCurrentBatter()" class="text-[10px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-1.5 py-0.5 rounded font-semibold">
+                ✏️ Editar Nombre / #
+              </button>
+            </div>
+            <p id="current-batter-display" onclick="quickEditCurrentBatter()" class="text-sm sm:text-base font-bold text-white cursor-pointer hover:text-amber-300">#1 Bateador</p>
             <p id="current-batter-stats" class="text-xs text-slate-400">Hoy: 0-0</p>
           </div>
           <div class="sm:text-right">
             <span class="text-[10px] uppercase tracking-wider text-sky-400 font-semibold">Lanzando</span>
-            <p id="current-pitcher-display" class="text-sm font-semibold text-slate-200">Pitcher</p>
-            <button onclick="changePitcherModal()" class="text-[11px] text-amber-400 underline">Cambiar Pitcher</button>
+            <p id="current-pitcher-display" onclick="quickEditCurrentPitcher()" class="text-sm font-semibold text-slate-200 cursor-pointer hover:text-sky-300">Pitcher</p>
+            <p id="current-pitcher-pitches" class="text-[11px] font-mono text-sky-300">Pitcheos: 0 (0 B, 0 S)</p>
+            <div class="flex sm:justify-end gap-2 mt-0.5">
+              <button onclick="quickEditCurrentPitcher()" class="text-[11px] text-sky-400 underline">Editar #/Nombre</button>
+              <button onclick="changePitcherModal()" class="text-[11px] text-amber-400 underline">Relevo</button>
+            </div>
           </div>
         </div>
 
-        <!-- 1. CONTEO DE PITCHEOS Y BOLAS MUERTAS -->
+        <!-- 1. CONTEO DE PITCHEOS Y BOLETO INTENCIONAL -->
         <div>
-          <p class="text-[11px] text-slate-400 mb-1 font-semibold uppercase tracking-wider">1. Pitcheos y Bolas Muertas</p>
+          <p class="text-[11px] text-slate-400 mb-1 font-semibold uppercase tracking-wider">1. Pitcheos y Boletos</p>
           <div class="grid grid-cols-4 gap-1.5">
             <button onclick="recordPitch('ball')" class="bg-sky-600 hover:bg-sky-500 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow">
               Bola
@@ -239,8 +282,8 @@
             <button onclick="recordPitch('foul')" class="bg-orange-600 hover:bg-orange-500 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow">
               Foul <span class="block text-[9px] font-normal">(2S = Out)</span>
             </button>
-            <button onclick="recordDeadBall('HBP')" class="bg-purple-600 hover:bg-purple-500 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow" title="Golpeado por Lanzamiento">
-              Golpeado <span class="block text-[9px] font-normal">(HBP)</span>
+            <button onclick="recordDeadBall('IBB')" class="bg-purple-600 hover:bg-purple-500 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm shadow">
+              Boleto Int. <span class="block text-[9px] font-normal">(IBB)</span>
             </button>
           </div>
         </div>
@@ -256,7 +299,7 @@
 
         <!-- 3. RESULTADO DEL BATAZO -->
         <div>
-          <p class="text-[11px] text-slate-400 mb-1 font-semibold uppercase tracking-wider">3. Resultado del Batazo</p>
+          <p class="text-[11px] text-slate-400 mb-1 font-semibold uppercase tracking-wider">3. Resultado del Batazo (+1 Pitcheo)</p>
           <div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
             <button onclick="recordAtBat('1B')" class="bg-emerald-600 hover:bg-emerald-500 font-bold py-2.5 rounded-xl text-xs sm:text-sm">1B (Hit)</button>
             <button onclick="recordAtBat('2B')" class="bg-emerald-600 hover:bg-emerald-500 font-bold py-2.5 rounded-xl text-xs sm:text-sm">2B (Doble)</button>
@@ -266,11 +309,11 @@
             <button onclick="recordAtBat('GO')" class="bg-rose-700 hover:bg-rose-600 font-bold py-2 rounded-xl text-xs">Roletazo Out</button>
             <button onclick="recordAtBat('FO')" class="bg-rose-700 hover:bg-rose-600 font-bold py-2 rounded-xl text-xs">Elevado Out</button>
             <button onclick="recordAtBat('DP')" class="bg-rose-800 hover:bg-rose-700 font-bold py-2 rounded-xl text-xs">Doble Play</button>
-            <button onclick="recordAtBat('FC')" class="bg-amber-700 hover:bg-amber-600 font-bold py-2 rounded-xl text-xs" title="Bola Ocupada / Fielder's Choice">Bola Ocupada (FC)</button>
+            <button onclick="recordAtBat('FC')" class="bg-amber-700 hover:bg-amber-600 font-bold py-2 rounded-xl text-xs">Bola Ocupada (FC)</button>
 
             <button onclick="recordAtBat('SF')" class="bg-teal-600 hover:bg-teal-500 font-bold py-2 rounded-xl text-xs col-span-2">Fly Sacrificio (SF)</button>
             <button onclick="recordAtBat('E')" class="bg-indigo-600 hover:bg-indigo-500 font-bold py-2 rounded-xl text-xs">Error Def. (E)</button>
-            <button onclick="recordDeadBall('CI')" class="bg-indigo-800 hover:bg-indigo-700 font-bold py-2 rounded-xl text-xs" title="Interferencia del Receptor">Interf. Catcher (CI)</button>
+            <button onclick="recordDeadBall('CI')" class="bg-indigo-800 hover:bg-indigo-700 font-bold py-2 rounded-xl text-xs">Interf. Catcher (CI)</button>
           </div>
         </div>
 
@@ -293,7 +336,7 @@
           <div class="flex gap-1 bg-slate-800 p-1 rounded-lg">
             <button id="tab-btn-bat" onclick="switchBoxTab('bat')" class="px-2.5 py-1 text-xs font-bold rounded bg-amber-500 text-slate-950">Bateo</button>
             <button id="tab-btn-def" onclick="switchBoxTab('def')" class="px-2.5 py-1 text-xs font-semibold rounded text-slate-300 hover:text-white">Defensiva</button>
-            <button id="tab-btn-pit" onclick="switchBoxTab('pit')" class="px-2.5 py-1 text-xs font-semibold rounded text-slate-300 hover:text-white">Pitcheo</button>
+            <button id="tab-btn-pit" onclick="switchBoxTab('pit')" class="px-2.5 py-1 text-xs font-semibold rounded text-slate-300 hover:text-white">Pitcheo (PT/B/S)</button>
           </div>
           <span id="boxscore-team-label" class="text-xs font-bold text-amber-400"></span>
         </div>
@@ -302,8 +345,9 @@
         <table id="table-live-bat" class="w-full text-left text-xs">
           <thead>
             <tr class="text-slate-400 border-b border-slate-800">
-              <th class="py-1.5">#</th>
-              <th>Jugador</th>
+              <th class="py-1.5">Ord</th>
+              <th class="text-center">Cam</th>
+              <th>Jugador (Clic para editar)</th>
               <th>Pos</th>
               <th class="text-center">VB</th>
               <th class="text-center">C</th>
@@ -313,10 +357,10 @@
               <th class="text-center">HR</th>
               <th class="text-center">CI</th>
               <th class="text-center">BB</th>
+              <th class="text-center">IBB</th>
               <th class="text-center">K</th>
               <th class="text-center">SB</th>
               <th class="text-center">CS</th>
-              <th class="text-center">HBP</th>
               <th class="text-center">SF</th>
             </tr>
           </thead>
@@ -327,6 +371,7 @@
         <table id="table-live-def" class="hidden w-full text-left text-xs">
           <thead>
             <tr class="text-slate-400 border-b border-slate-800">
+              <th class="text-center">Cam</th>
               <th>Jugador</th>
               <th class="text-center">Pos Actual</th>
               <th class="text-center">PO</th>
@@ -339,20 +384,24 @@
           <tbody id="live-defense-body" class="divide-y divide-slate-800/60"></tbody>
         </table>
 
-        <!-- TABLA PITCHEO -->
+        <!-- TABLA PITCHEO CON LANZAMIENTOS TOTALES (PT), BOLAS (B) Y STRIKES (S) -->
         <table id="table-live-pit" class="hidden w-full text-left text-xs">
           <thead>
             <tr class="text-slate-400 border-b border-slate-800">
+              <th class="text-center">Cam</th>
               <th>Lanzador</th>
               <th class="text-center">IP</th>
+              <th class="text-center" title="Pitcheos Totales">PT</th>
+              <th class="text-center text-sky-400" title="Bolas">B</th>
+              <th class="text-center text-amber-400" title="Strikes">S</th>
               <th class="text-center">H</th>
               <th class="text-center">C</th>
               <th class="text-center">CL</th>
               <th class="text-center">BB</th>
+              <th class="text-center">IBB</th>
               <th class="text-center">K</th>
               <th class="text-center">HR</th>
               <th class="text-center">WP</th>
-              <th class="text-center">HBP</th>
             </tr>
           </thead>
           <tbody id="live-pitching-body" class="divide-y divide-slate-800/60"></tbody>
@@ -366,7 +415,30 @@
     </div>
   </main>
 
-  <!-- MODAL 1: SUSTITUCIÓN Y REINGRESO OFICIAL (RE) -->
+  <!-- MODAL EDICIÓN RÁPIDA DE CAMISA, NOMBRES Y LINEUP EN VIVO -->
+  <div id="edit-roster-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+        <div>
+          <h3 id="edit-roster-title" class="font-bold text-sm text-amber-400">Editar Camisas, Nombres y Posiciones</h3>
+          <p class="text-[11px] text-slate-400">Actualiza número de camisa (#), nombre o posición sin perder estadísticas.</p>
+        </div>
+        <button onclick="closeEditRosterModal()" class="text-slate-400 hover:text-white font-bold">✕</button>
+      </div>
+      <div id="edit-roster-list" class="space-y-2 text-xs"></div>
+      <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-800">
+        <button id="btn-add-extra-batter" onclick="addExtraBatterSlot()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 px-3 py-2 rounded-xl text-xs font-semibold">
+          + Agregar Bateador Extra (hasta 11)
+        </button>
+        <div class="flex gap-2">
+          <button onclick="closeEditRosterModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl font-semibold text-xs">Cancelar</button>
+          <button onclick="saveEditedRoster()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl font-bold text-xs">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SUSTITUCIÓN Y REINGRESO OFICIAL (RE) -->
   <div id="sub-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2">
@@ -380,7 +452,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: CAMBIOS INTERNOS DE POSICIÓN DEFENSIVA -->
+  <!-- MODAL CAMBIOS INTERNOS DE POSICIÓN DEFENSIVA -->
   <div id="pos-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2">
@@ -398,7 +470,7 @@
     </div>
   </div>
 
-  <!-- MODAL 3: CORREDOR EN ROBO / ATRAPADO / OUT EN BASE -->
+  <!-- MODAL CORREDOR EN ROBO / ATRAPADO / OUT POR SALIR ANTES -->
   <div id="runner-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 pb-2">
@@ -409,7 +481,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: DECISIONES DE PITCHEO (W / L / SV) -->
+  <!-- MODAL DECISIONES DE PITCHEO (W / L / SV) -->
   <div id="decision-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
       <div class="flex justify-between items-center border-b border-slate-800 pb-3">
@@ -449,11 +521,12 @@
       { num: 10, pos: 'SF', label: '10 (SF)' }
     ];
 
-    const STORAGE_KEY = 'liga_softbol_ciencias_game_state_v5';
+    const STORAGE_KEY = 'liga_softbol_ciencias_game_state_v7';
     let gameState = null;
     let historyStack = [];
     let selectedZone = 6;
     let activeBoxTab = 'bat';
+    let editingRosterSide = 'away';
 
     function initSetupInputs() {
       document.getElementById('cfg-date').valueAsDate = new Date();
@@ -480,10 +553,13 @@
     function renderSideLineupInputs(side, pitcherBats) {
       const container = document.getElementById(`${side}-lineup-inputs`);
       const posList = pitcherBats ? POSITIONS_WITH_P : POSITIONS_NO_P;
-      const oldValues = [];
+      const oldNames = [];
+      const oldJerseys = [];
       for (let i = 0; i < 11; i++) {
-        const el = document.getElementById(`${side}-player-name-${i}`);
-        oldValues.push(el ? el.value : '');
+        const elN = document.getElementById(`${side}-player-name-${i}`);
+        const elJ = document.getElementById(`${side}-player-jersey-${i}`);
+        oldNames.push(elN ? elN.value : '');
+        oldJerseys.push(elJ ? elJ.value : '');
       }
 
       container.innerHTML = '';
@@ -491,26 +567,17 @@
         const defaultPos = posList[i] || 'EP';
         const requiredBadge = i < 9 ? 'text-slate-300' : 'text-amber-400/80';
         container.innerHTML += `
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1.5">
             <span class="w-5 text-xs font-mono ${requiredBadge}">${i + 1}.</span>
-            <input id="${side}-player-name-${i}" type="text" value="${oldValues[i]}" placeholder="${i < 9 ? 'Bateador Titular' : 'Bateador Extra (Opcional)'}"
+            <input id="${side}-player-jersey-${i}" type="text" value="${oldJerseys[i]}" placeholder="#" title="Número de camisa"
+              class="w-11 bg-slate-800 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-center font-mono focus:outline-none focus:border-amber-400" />
+            <input id="${side}-player-name-${i}" type="text" value="${oldNames[i]}" placeholder="${i < 9 ? 'Bateador ' + (i + 1) : 'Extra (Opcional)'}"
               class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-amber-400" />
             <select id="${side}-player-pos-${i}" class="w-16 bg-slate-800 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs">
               ${posList.map(p => `<option value="${p}" ${p === defaultPos ? 'selected' : ''}>${p}</option>`).join('')}
             </select>
           </div>
         `;
-      }
-    }
-
-    function fillDemoLineup(side) {
-      const prefix = side === 'away' ? 'Jugador Vis' : 'Jugador Loc';
-      const pitcherBats = document.getElementById(`${side}-pitcher-bats`).value === 'yes';
-      if (!pitcherBats) {
-        document.getElementById(`${side}-flex-pitcher-name`).value = `Pitcher ${side === 'away' ? 'Vis' : 'Loc'}`;
-      }
-      for (let i = 0; i < 10; i++) {
-        document.getElementById(`${side}-player-name-${i}`).value = `${prefix} ${i + 1}`;
       }
     }
 
@@ -536,7 +603,11 @@
     }
 
     function createEmptyPlayerStats() {
-      return { AB: 0, R: 0, H: 0, '2B': 0, '3B': 0, HR: 0, RBI: 0, BB: 0, SO: 0, SB: 0, CS: 0, HBP: 0, SF: 0 };
+      return { AB: 0, R: 0, H: 0, '2B': 0, '3B': 0, HR: 0, RBI: 0, BB: 0, IBB: 0, SO: 0, SB: 0, CS: 0, SF: 0 };
+    }
+
+    function formatPlayerTag(p) {
+      return p.jersey ? `#${p.jersey} ${p.name}` : p.name;
     }
 
     function startGame() {
@@ -546,44 +617,60 @@
       const date = document.getElementById('cfg-date').value;
 
       const buildTeamData = (side) => {
+        const teamLabel = side === 'away' ? awayName : homeName;
         const pitcherBats = document.getElementById(`${side}-pitcher-bats`).value === 'yes';
+        const targetSize = parseInt(document.getElementById(`${side}-lineup-size`).value, 10) || 10;
+        const posList = pitcherBats ? POSITIONS_WITH_P : POSITIONS_NO_P;
         const lineup = [];
-        const allPlayers = []; // Registro histórico completo de todos los jugadores que participaron (titulares y reservas)
+        const allPlayers = [];
 
+        let maxIndex = targetSize;
         for (let i = 0; i < 11; i++) {
-          const name = document.getElementById(`${side}-player-name-${i}`).value.trim();
-          const pos = document.getElementById(`${side}-player-pos-${i}`).value;
-          if (name) {
-            const id = `${side.toUpperCase()}-ST-${lineup.length + 1}`;
-            const playerObj = {
-              slot: lineup.length + 1,
-              id,
-              name,
-              pos,
-              isStarter: true,
-              reentered: false,
-              active: true,
-              stats: createEmptyPlayerStats(),
-              def: { PO: 0, A: 0, E: 0, PB: 0 }
-            };
-            lineup.push({
-              order: lineup.length + 1,
-              activePlayerId: id,
-              starterPlayerId: id
-            });
-            allPlayers.push(playerObj);
-          }
+          const val = document.getElementById(`${side}-player-name-${i}`).value.trim();
+          const jer = document.getElementById(`${side}-player-jersey-${i}`).value.trim();
+          if ((val || jer) && i + 1 > maxIndex) maxIndex = i + 1;
+        }
+
+        for (let i = 0; i < maxIndex; i++) {
+          const rawName = document.getElementById(`${side}-player-name-${i}`).value.trim();
+          const jersey = document.getElementById(`${side}-player-jersey-${i}`).value.trim();
+          const name = rawName || `${teamLabel} ${i + 1}`;
+          const pos = document.getElementById(`${side}-player-pos-${i}`).value || posList[i] || 'EP';
+          const id = `${side.toUpperCase()}-ST-${i + 1}`;
+
+          allPlayers.push({
+            slot: i + 1,
+            id,
+            jersey,
+            name,
+            pos,
+            isStarter: true,
+            reentered: false,
+            active: true,
+            stats: createEmptyPlayerStats(),
+            def: { PO: 0, A: 0, E: 0, PB: 0 }
+          });
+
+          lineup.push({
+            order: i + 1,
+            activePlayerId: id,
+            starterPlayerId: id
+          });
         }
 
         let starterPitcherName = '';
+        let starterPitcherJersey = '';
         if (pitcherBats) {
           const pPlayer = allPlayers.find(p => p.pos === 'P');
-          starterPitcherName = pPlayer ? pPlayer.name : `Pitcher ${side === 'away' ? awayName : homeName}`;
+          starterPitcherName = pPlayer ? pPlayer.name : `Pitcher ${teamLabel}`;
+          starterPitcherJersey = pPlayer ? pPlayer.jersey : '';
         } else {
-          starterPitcherName = document.getElementById(`${side}-flex-pitcher-name`).value.trim() || `Pitcher ${side === 'away' ? awayName : homeName}`;
+          starterPitcherName = document.getElementById(`${side}-flex-pitcher-name`).value.trim() || `Pitcher ${teamLabel}`;
+          starterPitcherJersey = document.getElementById(`${side}-flex-pitcher-jersey`).value.trim();
           allPlayers.unshift({
             slot: 0,
             id: `${side.toUpperCase()}-FLEX-P`,
+            jersey: starterPitcherJersey,
             name: starterPitcherName,
             pos: 'P',
             isStarter: true,
@@ -596,21 +683,26 @@
         }
 
         return {
-          name: side === 'away' ? awayName : homeName,
+          name: teamLabel,
           pitcherBats,
-          lineup,       // Array de turnos 1..N apuntando a activePlayerId y starterPlayerId
-          allPlayers,   // Registro maestro de estadísticas (evita duplicados al reingresar)
+          lineup,
+          allPlayers,
           batterIndex: 0,
           innings: [0, 0, 0, 0, 0, 0, 0],
           runs: 0,
           hits: 0,
           errors: 0,
           pitchers: [{
+            jersey: starterPitcherJersey,
             name: starterPitcherName,
             isStarter: true,
             enteredLead: 0,
             enteredTyingRunOnDeck: false,
-            outsRecorded: 0, H: 0, R: 0, ER: 0, BB: 0, SO: 0, HR: 0, WP: 0, HBP: 0,
+            outsRecorded: 0,
+            pitchesTotal: 0,
+            pitchesBalls: 0,
+            pitchesStrikes: 0,
+            H: 0, R: 0, ER: 0, BB: 0, IBB: 0, SO: 0, HR: 0, WP: 0,
             decision: ''
           }]
         };
@@ -619,20 +711,18 @@
       const awayTeam = buildTeamData('away');
       const homeTeam = buildTeamData('home');
 
-      if (awayTeam.lineup.length < 9 || homeTeam.lineup.length < 9) {
-        alert('Debes ingresar al menos 9 bateadores por cada equipo para iniciar el juego.');
-        return;
-      }
-
       gameState = {
         meta: {
           league: 'Liga de Sóftbol Interestudiantil Ciencias UCV',
+          modality: 'Modificado',
           gameId,
           date,
           regulationInnings: 7,
           initialCount: '0-0',
           foulTwoStrikesOut: true,
           buntAllowed: false,
+          hitByPitchAllowed: false,
+          leadOffAllowed: false,
           status: 'en_curso'
         },
         teams: { away: awayTeam, home: homeTeam },
@@ -666,6 +756,8 @@
       document.getElementById('header-subtitle').textContent = `${gameState.teams.away.name} vs ${gameState.teams.home.name} • ${gameState.meta.gameId}`;
       document.getElementById('lbl-sub-away').textContent = gameState.teams.away.name;
       document.getElementById('lbl-sub-home').textContent = gameState.teams.home.name;
+      document.getElementById('lbl-edit-away').textContent = gameState.teams.away.name;
+      document.getElementById('lbl-edit-home').textContent = gameState.teams.home.name;
     }
 
     function pushHistory() {
@@ -743,6 +835,164 @@
       gameState.playByPlay.unshift(`[${prefix}] ${text}`);
     }
 
+    // EDICIÓN RÁPIDA DE NOMBRE Y CAMISA EN VIVO
+    function quickEditCurrentBatter() {
+      const batter = getCurrentBatter();
+      const newJersey = prompt(`Número de camisa para ${batter.name} (Orden #${batter.slot}):`, batter.jersey || '');
+      if (newJersey === null) return;
+      const newName = prompt(`Nombre del bateador (Orden #${batter.slot} - ${batter.pos}):`, batter.name);
+      if (newName === null) return;
+
+      pushHistory();
+      batter.jersey = newJersey.trim();
+      if (newName.trim()) batter.name = newName.trim();
+
+      const batSide = getBattingSide();
+      if (batter.pos === 'P' && gameState.teams[batSide].pitchers.length === 1) {
+        gameState.teams[batSide].pitchers[0].name = batter.name;
+        gameState.teams[batSide].pitchers[0].jersey = batter.jersey;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function quickEditCurrentPitcher() {
+      const fldSide = getFieldingSide();
+      const team = gameState.teams[fldSide];
+      const pitcher = getCurrentPitcher();
+      const newJersey = prompt(`Número de camisa del lanzador (${pitcher.name}):`, pitcher.jersey || '');
+      if (newJersey === null) return;
+      const newName = prompt(`Nombre del lanzador de ${team.name}:`, pitcher.name);
+      if (newName === null) return;
+
+      pushHistory();
+      pitcher.jersey = newJersey.trim();
+      if (newName.trim()) pitcher.name = newName.trim();
+
+      const activePPlayer = team.allPlayers.find(p => p.active && p.pos === 'P');
+      if (activePPlayer) {
+        activePPlayer.name = pitcher.name;
+        activePPlayer.jersey = pitcher.jersey;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function openEditRosterModal(side) {
+      editingRosterSide = side;
+      const team = gameState.teams[side];
+      document.getElementById('edit-roster-title').textContent = `Editar Camisas, Nombres y Posiciones — ${team.name}`;
+
+      const list = document.getElementById('edit-roster-list');
+      list.innerHTML = '';
+
+      const flexP = team.allPlayers.find(p => p.isFlex && p.active);
+      if (flexP) {
+        list.innerHTML += `
+          <div class="flex items-center gap-1.5 bg-sky-950/40 border border-sky-800/60 p-2 rounded-xl">
+            <span class="w-10 text-[10px] font-bold text-sky-400">FLEX P</span>
+            <input id="edit-player-jersey-${flexP.id}" type="text" value="${flexP.jersey || ''}" placeholder="#" class="w-11 bg-slate-800 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-center font-mono text-white" />
+            <input id="edit-player-name-${flexP.id}" type="text" value="${flexP.name}" class="flex-1 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+          </div>
+        `;
+      }
+
+      team.lineup.forEach(slotObj => {
+        const p = getPlayerById(team, slotObj.activePlayerId);
+        list.innerHTML += `
+          <div class="flex items-center gap-1.5 bg-slate-800/70 border border-slate-700 p-2 rounded-xl">
+            <span class="w-6 font-mono font-bold text-amber-400">${slotObj.order}.</span>
+            <input id="edit-player-jersey-${p.id}" type="text" value="${p.jersey || ''}" placeholder="#" class="w-11 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-center font-mono text-white" />
+            <input id="edit-player-name-${p.id}" type="text" value="${p.name}" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white" />
+            <select id="edit-player-pos-${p.id}" class="w-16 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs font-semibold text-slate-200">
+              ${POSITIONS_WITH_P.map(pos => `<option value="${pos}" ${p.pos === pos ? 'selected' : ''}>${pos}</option>`).join('')}
+            </select>
+          </div>
+        `;
+      });
+
+      const addBtn = document.getElementById('btn-add-extra-batter');
+      if (team.lineup.length >= 11) addBtn.classList.add('hidden');
+      else addBtn.classList.remove('hidden');
+
+      document.getElementById('edit-roster-modal').classList.remove('hidden');
+    }
+
+    function closeEditRosterModal() {
+      document.getElementById('edit-roster-modal').classList.add('hidden');
+    }
+
+    function addExtraBatterSlot() {
+      const team = gameState.teams[editingRosterSide];
+      if (team.lineup.length >= 11) return;
+
+      pushHistory();
+      const nextOrder = team.lineup.length + 1;
+      const newId = `${editingRosterSide.toUpperCase()}-ST-${nextOrder}`;
+      team.allPlayers.push({
+        slot: nextOrder,
+        id: newId,
+        jersey: '',
+        name: `${team.name} ${nextOrder}`,
+        pos: 'EP',
+        isStarter: true,
+        reentered: false,
+        active: true,
+        stats: createEmptyPlayerStats(),
+        def: { PO: 0, A: 0, E: 0, PB: 0 }
+      });
+      team.lineup.push({
+        order: nextOrder,
+        activePlayerId: newId,
+        starterPlayerId: newId
+      });
+
+      saveState();
+      openEditRosterModal(editingRosterSide);
+      renderAll();
+    }
+
+    function saveEditedRoster() {
+      const team = gameState.teams[editingRosterSide];
+      pushHistory();
+
+      const flexP = team.allPlayers.find(p => p.isFlex && p.active);
+      if (flexP) {
+        const inpN = document.getElementById(`edit-player-name-${flexP.id}`);
+        const inpJ = document.getElementById(`edit-player-jersey-${flexP.id}`);
+        if (inpJ) flexP.jersey = inpJ.value.trim();
+        if (inpN && inpN.value.trim()) flexP.name = inpN.value.trim();
+        if (team.pitchers.length === 1) {
+          team.pitchers[0].name = flexP.name;
+          team.pitchers[0].jersey = flexP.jersey;
+        }
+      }
+
+      team.lineup.forEach(slotObj => {
+        const p = getPlayerById(team, slotObj.activePlayerId);
+        const inpName = document.getElementById(`edit-player-name-${p.id}`);
+        const inpJersey = document.getElementById(`edit-player-jersey-${p.id}`);
+        const selPos = document.getElementById(`edit-player-pos-${p.id}`);
+        if (inpJersey) p.jersey = inpJersey.value.trim();
+        if (inpName && inpName.value.trim()) p.name = inpName.value.trim();
+        if (selPos) p.pos = selPos.value;
+
+        if (p.pos === 'P' && team.pitchers.length === 1) {
+          team.pitchers[0].name = p.name;
+          team.pitchers[0].jersey = p.jersey;
+        }
+        gameState.live.bases.forEach((bRunner, bIdx) => {
+          if (bRunner && bRunner.id === p.id) {
+            gameState.live.bases[bIdx].name = formatPlayerTag(p);
+          }
+        });
+      });
+
+      closeEditRosterModal();
+      saveState();
+      renderAll();
+    }
+
     function scoreRunner(runnerObj, isUnearned = false) {
       if (!runnerObj) return;
       const batSide = getBattingSide();
@@ -780,33 +1030,42 @@
       }
     }
 
-    // 1. PITCHEOS
+    // REGISTRO DE PITCHEOS (BOLA, STRIKE, FOUL) CON CONTEO DE PT, B Y S
     function recordPitch(type) {
       pushHistory();
       const batter = getCurrentBatter();
       const pitcher = getCurrentPitcher();
 
       if (type === 'ball') {
+        pitcher.pitchesTotal += 1;
+        pitcher.pitchesBalls += 1;
         gameState.live.balls += 1;
+
         if (gameState.live.balls >= 4) {
           batter.stats.BB += 1;
           pitcher.BB += 1;
-          addLog(`${batter.name} recibe Base por Bolas (BB).`);
+          addLog(`${formatPlayerTag(batter)} recibe Base por Bolas (BB).`);
           advanceWalk();
           nextBatter();
         }
       } else if (type === 'strike') {
+        pitcher.pitchesTotal += 1;
+        pitcher.pitchesStrikes += 1;
         gameState.live.strikes += 1;
+
         if (gameState.live.strikes >= 3) {
           batter.stats.AB += 1;
           batter.stats.SO += 1;
           pitcher.SO += 1;
           creditDefenseStat(2, 'PO');
-          addLog(`${batter.name} se poncha (K - PO 2).`);
+          addLog(`${formatPlayerTag(batter)} se poncha (K - PO 2).`);
           recordOut();
           nextBatter();
         }
       } else if (type === 'foul') {
+        pitcher.pitchesTotal += 1;
+        pitcher.pitchesStrikes += 1;
+
         if (gameState.live.strikes < 2) {
           gameState.live.strikes += 1;
         } else {
@@ -814,7 +1073,7 @@
           batter.stats.SO += 1;
           pitcher.SO += 1;
           creditDefenseStat(2, 'PO');
-          addLog(`${batter.name} es OUT por Foul en 2 strikes (PO 2).`);
+          addLog(`${formatPlayerTag(batter)} es OUT por Foul en 2 strikes (PO 2).`);
           recordOut();
           nextBatter();
         }
@@ -824,24 +1083,27 @@
       renderAll();
     }
 
-    // BOLAS MUERTAS (HBP / CI)
     function recordDeadBall(type) {
       pushHistory();
       const batter = getCurrentBatter();
       const pitcher = getCurrentPitcher();
       const fldSide = getFieldingSide();
 
-      if (type === 'HBP') {
-        batter.stats.HBP += 1;
-        pitcher.HBP += 1;
-        addLog(`${batter.name} es golpeado por lanzamiento (HBP).`);
+      if (type === 'IBB') {
+        batter.stats.BB += 1;
+        batter.stats.IBB += 1;
+        pitcher.BB += 1;
+        pitcher.IBB += 1;
+        addLog(`${formatPlayerTag(batter)} recibe Boleto Intencional (IBB).`);
         advanceWalk();
         nextBatter();
       } else if (type === 'CI') {
+        pitcher.pitchesTotal += 1;
+        pitcher.pitchesStrikes += 1;
         gameState.teams[fldSide].errors += 1;
         gameState.live.inningHadError = true;
         creditDefenseStat(2, 'E');
-        addLog(`${batter.name} avanza a 1B por Interferencia del Receptor (E-2).`);
+        addLog(`${formatPlayerTag(batter)} avanza a 1B por Interferencia del Receptor (E-2).`);
         advanceWalk(true);
         nextBatter();
       }
@@ -860,25 +1122,24 @@
         rbi = 1;
         b[2] = b[1];
         b[1] = b[0];
-        b[0] = { id: batter.id, name: batter.name };
+        b[0] = { id: batter.id, name: formatPlayerTag(batter) };
       } else if (b[0] && b[1]) {
         b[2] = b[1];
         b[1] = b[0];
-        b[0] = { id: batter.id, name: batter.name };
+        b[0] = { id: batter.id, name: formatPlayerTag(batter) };
       } else if (b[0]) {
         b[1] = b[0];
-        b[0] = { id: batter.id, name: batter.name };
+        b[0] = { id: batter.id, name: formatPlayerTag(batter) };
       } else {
-        b[0] = { id: batter.id, name: batter.name };
+        b[0] = { id: batter.id, name: formatPlayerTag(batter) };
       }
 
       if (rbi > 0 && !unearned) {
         batter.stats.RBI += rbi;
-        addLog(`Carrera forzada (+1 CI para ${batter.name}).`);
+        addLog(`Carrera forzada (+1 CI para ${formatPlayerTag(batter)}).`);
       }
     }
 
-    // WILD PITCH Y PASSED BALL
     function recordBaseEvent(type) {
       const b = gameState.live.bases;
       if (!b[0] && !b[1] && !b[2]) {
@@ -892,14 +1153,14 @@
       if (type === 'WP') {
         pitcher.WP += 1;
         if (b[2]) { scoreRunner(b[2], false); addLog(`${b[2].name} anota por Wild Pitch (WP).`); b[2] = null; }
-        else { addLog(`Corredores avanzan por Wild Pitch (WP) de ${pitcher.name}.`); }
+        else { addLog(`Corredores avanzan por Wild Pitch (WP) de ${formatPlayerTag(pitcher)}.`); }
         if (b[1]) { b[2] = b[1]; b[1] = null; }
         if (b[0]) { b[1] = b[0]; b[0] = null; }
       } else if (type === 'PB') {
         creditDefenseStat(2, 'PB');
         const catcher = getDefenderByZone(2);
-        if (b[2]) { scoreRunner(b[2], true); addLog(`${b[2].name} anota por Passed Ball (PB) de ${catcher ? catcher.name : 'C'}.`); b[2] = null; }
-        else { addLog(`Corredores avanzan por Passed Ball (PB) de ${catcher ? catcher.name : 'C'}.`); }
+        if (b[2]) { scoreRunner(b[2], true); addLog(`${b[2].name} anota por Passed Ball (PB) de ${catcher ? formatPlayerTag(catcher) : 'C'}.`); b[2] = null; }
+        else { addLog(`Corredores avanzan por Passed Ball (PB) de ${catcher ? formatPlayerTag(catcher) : 'C'}.`); }
         if (b[1]) { b[2] = b[1]; b[1] = null; }
         if (b[0]) { b[1] = b[0]; b[0] = null; }
       }
@@ -908,13 +1169,12 @@
       renderAll();
     }
 
-    // MODAL CORREDORES (SB, CS, OBR)
     function openRunnerActionModal(actionType) {
       const b = gameState.live.bases;
       const activeBases = [];
-      if (b[0]) activeBases.push({ baseIdx: 0, label: `1B: ${b[0].name} → 2B`, runner: b[0] });
-      if (b[1]) activeBases.push({ baseIdx: 1, label: `2B: ${b[1].name} → 3B`, runner: b[1] });
-      if (b[2]) activeBases.push({ baseIdx: 2, label: `3B: ${b[2].name} → Home`, runner: b[2] });
+      if (b[0]) activeBases.push({ baseIdx: 0, label: `1B: ${b[0].name} ${actionType === 'OBR' ? '(Out en 1B)' : '→ 2B'}`, runner: b[0] });
+      if (b[1]) activeBases.push({ baseIdx: 1, label: `2B: ${b[1].name} ${actionType === 'OBR' ? '(Out en 2B)' : '→ 3B'}`, runner: b[1] });
+      if (b[2]) activeBases.push({ baseIdx: 2, label: `3B: ${b[2].name} ${actionType === 'OBR' ? '(Out en 3B)' : '→ Home'}`, runner: b[2] });
 
       if (activeBases.length === 0) {
         alert('No hay corredores en base.');
@@ -924,7 +1184,7 @@
       const titles = {
         SB: '⚡ Robo de Base (SB) — Selecciona corredor',
         CS: '🚫 Atrapado Robando (CS) — Selecciona corredor',
-        OBR: 'Out en Base / Pickoff — Selecciona corredor'
+        OBR: '⚠️ Salió Antes de Tiempo (Out de Regla)'
       };
       document.getElementById('runner-modal-title').textContent = titles[actionType];
 
@@ -977,7 +1237,7 @@
         b[baseIdx] = null;
         const baseZones = [3, 4, 5];
         creditDefenseStat(baseZones[baseIdx], 'PO');
-        addLog(`${runnerObj.name} es declarado OUT en ${baseIdx + 1}B.`);
+        addLog(`${runnerObj.name} es declarado OUT por salir antes de la ${baseIdx + 1}B (PO ${baseZones[baseIdx]}).`);
         recordOut();
       }
 
@@ -985,7 +1245,7 @@
       renderAll();
     }
 
-    // BATAZOS (SIN TOQUE DE BOLA)
+    // BATAZOS (+1 LANZAMIENTO TOTAL Y +1 STRIKE POR SWING EN JUEGO)
     function recordAtBat(result) {
       pushHistory();
       const batSide = getBattingSide();
@@ -997,6 +1257,10 @@
       const zoneText = `al ${zObj.num} (${zObj.pos})`;
       let runsThisPlay = 0;
 
+      // Todo batazo en juego consume 1 pitcheo (contado como strike / swing)
+      pitcher.pitchesTotal += 1;
+      pitcher.pitchesStrikes += 1;
+
       if (['1B', '2B', '3B', 'HR'].includes(result)) {
         batter.stats.AB += 1;
         batter.stats.H += 1;
@@ -1007,27 +1271,27 @@
           if (b[2]) { scoreRunner(b[2]); runsThisPlay++; b[2] = null; }
           if (b[1]) { b[2] = b[1]; b[1] = null; }
           if (b[0]) { b[1] = b[0]; }
-          b[0] = { id: batter.id, name: batter.name };
+          b[0] = { id: batter.id, name: formatPlayerTag(batter) };
         } else if (result === '2B') {
           batter.stats['2B'] += 1;
           if (b[2]) { scoreRunner(b[2]); runsThisPlay++; b[2] = null; }
           if (b[1]) { scoreRunner(b[1]); runsThisPlay++; b[1] = null; }
           if (b[0]) { b[2] = b[0]; b[0] = null; }
-          b[1] = { id: batter.id, name: batter.name };
+          b[1] = { id: batter.id, name: formatPlayerTag(batter) };
         } else if (result === '3B') {
           batter.stats['3B'] += 1;
           [0, 1, 2].forEach(i => { if (b[i]) { scoreRunner(b[i]); runsThisPlay++; b[i] = null; } });
-          b[2] = { id: batter.id, name: batter.name };
+          b[2] = { id: batter.id, name: formatPlayerTag(batter) };
         } else if (result === 'HR') {
           batter.stats.HR += 1;
           pitcher.HR += 1;
           [0, 1, 2].forEach(i => { if (b[i]) { scoreRunner(b[i]); runsThisPlay++; b[i] = null; } });
-          scoreRunner({ id: batter.id, name: batter.name });
+          scoreRunner({ id: batter.id, name: formatPlayerTag(batter) });
           runsThisPlay++;
         }
 
         batter.stats.RBI += runsThisPlay;
-        addLog(`${batter.name} conecta ${result} ${zoneText}${runsThisPlay > 0 ? ` (+${runsThisPlay} CI)` : ''}.`);
+        addLog(`${formatPlayerTag(batter)} conecta ${result} ${zoneText}${runsThisPlay > 0 ? ` (+${runsThisPlay} CI)` : ''}.`);
         nextBatter();
 
       } else if (result === 'SF') {
@@ -1040,7 +1304,7 @@
           runsThisPlay = 1;
           batter.stats.RBI += 1;
         }
-        addLog(`${batter.name} batea Fly de Sacrificio ${zoneText}${runsThisPlay > 0 ? ' (+1 CI)' : ''}.`);
+        addLog(`${formatPlayerTag(batter)} batea Fly de Sacrificio ${zoneText}${runsThisPlay > 0 ? ' (+1 CI)' : ''}.`);
         recordOut();
         nextBatter();
 
@@ -1050,23 +1314,23 @@
 
         if (b[2]) {
           creditDefenseStat(2, 'PO');
-          addLog(`${batter.name} batea para Bola Ocupada (FC); ${b[2].name} out en Home.`);
+          addLog(`${formatPlayerTag(batter)} batea para Bola Ocupada (FC); ${b[2].name} out en Home.`);
           b[2] = b[1];
           b[1] = b[0];
-          b[0] = { id: batter.id, name: batter.name };
+          b[0] = { id: batter.id, name: formatPlayerTag(batter) };
         } else if (b[1]) {
           creditDefenseStat(5, 'PO');
-          addLog(`${batter.name} batea para Bola Ocupada (FC); ${b[1].name} out en 3B.`);
+          addLog(`${formatPlayerTag(batter)} batea para Bola Ocupada (FC); ${b[1].name} out en 3B.`);
           b[1] = b[0];
-          b[0] = { id: batter.id, name: batter.name };
+          b[0] = { id: batter.id, name: formatPlayerTag(batter) };
         } else if (b[0]) {
           creditDefenseStat(4, 'PO');
-          addLog(`${batter.name} batea para Bola Ocupada (FC); ${b[0].name} out en 2B.`);
-          b[0] = { id: batter.id, name: batter.name };
+          addLog(`${formatPlayerTag(batter)} batea para Bola Ocupada (FC); ${b[0].name} out en 2B.`);
+          b[0] = { id: batter.id, name: formatPlayerTag(batter) };
         } else {
           creditDefenseStat(3, 'PO');
-          b[0] = { id: batter.id, name: batter.name };
-          addLog(`${batter.name} llega a 1B en jugada de selección.`);
+          b[0] = { id: batter.id, name: formatPlayerTag(batter) };
+          addLog(`${formatPlayerTag(batter)} llega a 1B en jugada de selección.`);
         }
         recordOut();
         nextBatter();
@@ -1081,20 +1345,20 @@
         if (b[2]) { scoreRunner(b[2], true); b[2] = null; }
         if (b[1]) { b[2] = b[1]; b[1] = null; }
         if (b[0]) { b[1] = b[0]; }
-        b[0] = { id: batter.id, name: batter.name };
+        b[0] = { id: batter.id, name: formatPlayerTag(batter) };
 
-        addLog(`${batter.name} se embasa por Error ${zoneText} (${defender ? defender.name : zObj.pos}).`);
+        addLog(`${formatPlayerTag(batter)} se embasa por Error ${zoneText} (${defender ? formatPlayerTag(defender) : zObj.pos}).`);
         nextBatter();
 
       } else if (result === 'GO') {
         batter.stats.AB += 1;
         if (selectedZone === 3) {
           creditDefenseStat(3, 'PO');
-          addLog(`${batter.name} falla con roletazo al 3 (3 sin asistencia).`);
+          addLog(`${formatPlayerTag(batter)} falla con roletazo al 3 (3 sin asistencia).`);
         } else {
           creditDefenseStat(selectedZone, 'A');
           creditDefenseStat(3, 'PO');
-          addLog(`${batter.name} falla con roletazo ${zObj.num}-3.`);
+          addLog(`${formatPlayerTag(batter)} falla con roletazo ${zObj.num}-3.`);
         }
         recordOut();
         nextBatter();
@@ -1102,7 +1366,7 @@
       } else if (result === 'FO') {
         batter.stats.AB += 1;
         creditDefenseStat(selectedZone, 'PO');
-        addLog(`${batter.name} falla con elevado ${zoneText}.`);
+        addLog(`${formatPlayerTag(batter)} falla con elevado ${zoneText}.`);
         recordOut();
         nextBatter();
 
@@ -1114,7 +1378,7 @@
         if (b[0]) b[0] = null;
         else if (b[1]) b[1] = null;
         else if (b[2]) b[2] = null;
-        addLog(`${batter.name} batea para Doble Play vía ${zObj.num}.`);
+        addLog(`${formatPlayerTag(batter)} batea para Doble Play vía ${zObj.num}.`);
         recordOut();
         if (gameState.live.outs > 0) recordOut();
         nextBatter();
@@ -1183,15 +1447,13 @@
       const prevIdx = (team.batterIndex - 1 + team.lineup.length) % team.lineup.length;
       const slotObj = team.lineup[prevIdx];
       const runner = getPlayerById(team, slotObj.activePlayerId);
-      gameState.live.bases[1] = { id: runner.id, name: runner.name };
-      addLog(`Regla Panamericana: ${runner.name} colocado en 2B.`);
+      gameState.live.bases[1] = { id: runner.id, name: formatPlayerTag(runner) };
+      addLog(`Regla Panamericana: ${formatPlayerTag(runner)} colocado en 2B.`);
       saveState();
       renderAll();
     }
 
-    // =========================================================================
-    // SUSTITUCIONES Y REINGRESO DEL JUGADOR TITULAR ORIGINAL (RE)
-    // =========================================================================
+    // SUSTITUCIONES Y REINGRESO OFICIAL (RE)
     function openSubstitutionModal(side) {
       const team = gameState.teams[side];
       document.getElementById('sub-modal-title').textContent = `Sustituciones y Reingreso — ${team.name}`;
@@ -1205,10 +1467,10 @@
         return `
           <div class="bg-slate-800/80 border border-slate-700 p-2.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <span class="font-bold text-amber-400">#${slotObj.order}</span>
-              <span class="font-semibold text-white">${activeP.name}</span>
+              <span class="font-bold text-amber-400">Ord ${slotObj.order}:</span>
+              <span class="font-semibold text-white">${formatPlayerTag(activeP)}</span>
               <span class="text-slate-400">(${activeP.pos})</span>
-              ${activeP.id !== starterP.id ? `<span class="block text-[10px] text-slate-400">Titular original: ${starterP.name} ${starterP.reentered ? '(Ya reingresó)' : '(Disponible para RE)'}</span>` : ''}
+              ${activeP.id !== starterP.id ? `<span class="block text-[10px] text-slate-400">Titular original: ${formatPlayerTag(starterP)} ${starterP.reentered ? '(Ya reingresó)' : '(Disponible para RE)'}</span>` : ''}
             </div>
             <div class="flex gap-1.5">
               ${canReenter ? `
@@ -1236,17 +1498,21 @@
       const slotObj = team.lineup[slotIdx];
       const currentP = getPlayerById(team, slotObj.activePlayerId);
 
-      const newName = prompt(`Sustituir a #${slotObj.order} ${currentP.name} (${currentP.pos}) por:`);
+      const newJersey = prompt(`Número de camisa del sustituto (entra por ${formatPlayerTag(currentP)}):`, '');
+      if (newJersey === null) return;
+      const newName = prompt(`Nombre del sustituto para el turno #${slotObj.order} (${currentP.pos}):`);
       if (!newName || !newName.trim()) return;
 
       pushHistory();
       const cleanName = newName.trim();
+      const cleanJersey = newJersey.trim();
       currentP.active = false;
 
       const newId = `${side.toUpperCase()}-SUB-${Date.now()}`;
       const newPlayer = {
         slot: slotObj.order,
         id: newId,
+        jersey: cleanJersey,
         name: cleanName,
         pos: currentP.pos,
         isStarter: false,
@@ -1259,19 +1525,17 @@
       team.allPlayers.push(newPlayer);
       slotObj.activePlayerId = newId;
 
-      // Si el sustituido estaba corriendo en alguna base, actualizar el corredor en base
       gameState.live.bases.forEach((bRunner, bIdx) => {
         if (bRunner && bRunner.id === currentP.id) {
-          gameState.live.bases[bIdx] = { id: newId, name: cleanName };
+          gameState.live.bases[bIdx] = { id: newId, name: formatPlayerTag(newPlayer) };
         }
       });
 
-      // Si era el Pitcher activo, registrar cambio de lanzador
       if (currentP.pos === 'P') {
-        registerPitcherEntry(side, cleanName);
+        registerPitcherEntry(side, cleanName, cleanJersey);
       }
 
-      addLog(`Sustitución (${team.name}): ${cleanName} entra por ${currentP.name} en turno #${slotObj.order} (${currentP.pos}).`);
+      addLog(`Sustitución (${team.name}): ${formatPlayerTag(newPlayer)} entra por ${formatPlayerTag(currentP)} en turno #${slotObj.order} (${currentP.pos}).`);
       saveState();
       openSubstitutionModal(side);
       renderAll();
@@ -1295,26 +1559,23 @@
       starterP.pos = currentP.pos;
       slotObj.activePlayerId = starterP.id;
 
-      // Actualizar si el sustituto estaba corriendo en base
       gameState.live.bases.forEach((bRunner, bIdx) => {
         if (bRunner && bRunner.id === currentP.id) {
-          gameState.live.bases[bIdx] = { id: starterP.id, name: starterP.name };
+          gameState.live.bases[bIdx] = { id: starterP.id, name: formatPlayerTag(starterP) };
         }
       });
 
       if (starterP.pos === 'P') {
-        registerPitcherEntry(side, starterP.name);
+        registerPitcherEntry(side, starterP.name, starterP.jersey);
       }
 
-      addLog(`Reingreso Oficial (${team.name}): Titular ${starterP.name} (RE) reingresa por ${currentP.name} en turno #${slotObj.order}.`);
+      addLog(`Reingreso Oficial (${team.name}): Titular ${formatPlayerTag(starterP)} (RE) reingresa por ${formatPlayerTag(currentP)} en turno #${slotObj.order}.`);
       saveState();
       openSubstitutionModal(side);
       renderAll();
     }
 
-    // =========================================================================
     // CAMBIOS INTERNOS DE POSICIÓN DEFENSIVA
-    // =========================================================================
     function openPositionsModal() {
       const fldSide = getFieldingSide();
       const team = gameState.teams[fldSide];
@@ -1324,7 +1585,7 @@
       const activePlayers = team.allPlayers.filter(p => p.active);
       list.innerHTML = activePlayers.map(p => `
         <div class="flex items-center justify-between bg-slate-800/80 border border-slate-700 px-3 py-2 rounded-xl">
-          <span class="font-semibold text-white">${p.slot > 0 ? `#${p.slot} ` : ''}${p.name}</span>
+          <span class="font-semibold text-white">${formatPlayerTag(p)}</span>
           <select id="pos-select-${p.id}" class="bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1 text-xs font-bold text-amber-400">
             ${POSITIONS_WITH_P.map(pos => `<option value="${pos}" ${p.pos === pos ? 'selected' : ''}>${pos}</option>`).join('')}
           </select>
@@ -1345,23 +1606,23 @@
 
       pushHistory();
       const changes = [];
-      let newPitcherName = null;
+      let newPitcherObj = null;
 
       activePlayers.forEach(p => {
         const sel = document.getElementById(`pos-select-${p.id}`);
         if (sel && sel.value !== p.pos) {
-          changes.push(`${p.name} (${p.pos}→${sel.value})`);
+          changes.push(`${formatPlayerTag(p)} (${p.pos}→${sel.value})`);
           p.pos = sel.value;
           if (sel.value === 'P') {
-            newPitcherName = p.name;
+            newPitcherObj = p;
           }
         }
       });
 
-      if (newPitcherName) {
+      if (newPitcherObj) {
         const currentP = getCurrentPitcher();
-        if (!currentP || currentP.name !== newPitcherName) {
-          registerPitcherEntry(fldSide, newPitcherName);
+        if (!currentP || currentP.name !== newPitcherObj.name) {
+          registerPitcherEntry(fldSide, newPitcherObj.name, newPitcherObj.jersey);
         }
       }
 
@@ -1374,31 +1635,38 @@
       renderAll();
     }
 
-    function registerPitcherEntry(fldSide, pitcherName) {
+    function registerPitcherEntry(fldSide, pitcherName, pitcherJersey = '') {
       const batSide = fldSide === 'away' ? 'home' : 'away';
       const leadDiff = gameState.teams[fldSide].runs - gameState.teams[batSide].runs;
       const runnersOnBase = gameState.live.bases.filter(Boolean).length;
       const tyingRunOnDeck = leadDiff > 0 && (runnersOnBase + 2 >= leadDiff);
 
       gameState.teams[fldSide].pitchers.push({
+        jersey: pitcherJersey,
         name: pitcherName,
         isStarter: false,
         enteredLead: leadDiff,
         enteredTyingRunOnDeck: tyingRunOnDeck,
-        outsRecorded: 0, H: 0, R: 0, ER: 0, BB: 0, SO: 0, HR: 0, WP: 0, HBP: 0,
+        outsRecorded: 0,
+        pitchesTotal: 0,
+        pitchesBalls: 0,
+        pitchesStrikes: 0,
+        H: 0, R: 0, ER: 0, BB: 0, IBB: 0, SO: 0, HR: 0, WP: 0,
         decision: ''
       });
     }
 
     function changePitcherModal() {
-      const newName = prompt('Nombre del nuevo lanzador (o si es un jugador del campo, usa "Posiciones Defensivas"):');
+      const newJersey = prompt('Número de camisa del nuevo lanzador de relevo:', '');
+      if (newJersey === null) return;
+      const newName = prompt('Nombre del nuevo lanzador de relevo:');
       if (newName && newName.trim()) {
         pushHistory();
         const fldSide = getFieldingSide();
         const cleanName = newName.trim();
-        registerPitcherEntry(fldSide, cleanName);
+        const cleanJersey = newJersey.trim();
+        registerPitcherEntry(fldSide, cleanName, cleanJersey);
 
-        // Actualizar el jugador activo en posición P si existe
         const team = gameState.teams[fldSide];
         const currentPPlayer = team.allPlayers.find(p => p.active && p.pos === 'P');
         if (currentPPlayer) {
@@ -1407,6 +1675,7 @@
           const newPlayerObj = {
             slot: currentPPlayer.slot,
             id: newId,
+            jersey: cleanJersey,
             name: cleanName,
             pos: 'P',
             isStarter: false,
@@ -1421,7 +1690,7 @@
           if (slotObj) slotObj.activePlayerId = newId;
         }
 
-        addLog(`Cambio de lanzador en ${team.name}: entra ${cleanName}.`);
+        addLog(`Cambio de lanzador en ${team.name}: entra ${cleanJersey ? '#' + cleanJersey + ' ' : ''}${cleanName}.`);
         saveState();
         renderAll();
       }
@@ -1498,12 +1767,13 @@
       const batSide = getBattingSide();
       const batTeam = gameState.teams[batSide];
       const slotOrder = (batTeam.batterIndex % batTeam.lineup.length) + 1;
-      document.getElementById('current-batter-display').textContent = `#${slotOrder} ${batter.name}${batter.reentered ? ' (RE)' : ''} (${batter.pos})`;
+      document.getElementById('current-batter-display').textContent = `Ord ${slotOrder}: ${formatPlayerTag(batter)}${batter.reentered ? ' (RE)' : ''} (${batter.pos})`;
       document.getElementById('current-batter-stats').textContent = `Hoy: ${batter.stats.H}-${batter.stats.AB} | ${batter.stats.RBI} CI | ${batter.stats.BB} BB`;
 
       const pitcher = getCurrentPitcher();
       const ip = `${Math.floor(pitcher.outsRecorded / 3)}.${pitcher.outsRecorded % 3}`;
-      document.getElementById('current-pitcher-display').textContent = `${pitcher.name} (${ip} IP, ${pitcher.SO} K, ${pitcher.WP} WP)`;
+      document.getElementById('current-pitcher-display').textContent = `${formatPlayerTag(pitcher)} (${ip} IP, ${pitcher.SO} K)`;
+      document.getElementById('current-pitcher-pitches').textContent = `Pitcheos: ${pitcher.pitchesTotal} (${pitcher.pitchesBalls} B, ${pitcher.pitchesStrikes} S)`;
     }
 
     function renderLiveBoxScore() {
@@ -1522,7 +1792,8 @@
           return `
             <tr class="${isCurrent ? 'bg-amber-500/15 font-semibold text-amber-300' : (!p.active ? 'text-slate-500' : 'text-slate-300')}">
               <td class="py-1.5">${p.slot}</td>
-              <td>${p.name}<span class="text-[10px] text-amber-400">${tag}</span></td>
+              <td onclick="openEditRosterModal('${side}')" class="text-center font-mono text-amber-400 cursor-pointer">${p.jersey || '-'}</td>
+              <td onclick="openEditRosterModal('${side}')" class="cursor-pointer hover:underline">${p.name}<span class="text-[10px] text-amber-400">${tag}</span></td>
               <td class="text-slate-400">${p.pos}</td>
               <td class="text-center">${p.stats.AB}</td>
               <td class="text-center">${p.stats.R}</td>
@@ -1532,10 +1803,10 @@
               <td class="text-center">${p.stats.HR}</td>
               <td class="text-center">${p.stats.RBI}</td>
               <td class="text-center">${p.stats.BB}</td>
+              <td class="text-center">${p.stats.IBB}</td>
               <td class="text-center">${p.stats.SO}</td>
               <td class="text-center">${p.stats.SB}</td>
               <td class="text-center">${p.stats.CS}</td>
-              <td class="text-center">${p.stats.HBP}</td>
               <td class="text-center">${p.stats.SF}</td>
             </tr>
           `;
@@ -1550,6 +1821,7 @@
           const tc = p.def.PO + p.def.A + p.def.E;
           return `
             <tr class="${p.active ? 'text-slate-300' : 'text-slate-500'}">
+              <td class="text-center font-mono text-amber-400">${p.jersey || '-'}</td>
               <td class="py-1.5">${p.name}${p.reentered ? ' (RE)' : ''}${!p.active ? ' (Banca)' : ''}</td>
               <td class="text-center text-slate-400">${p.pos}</td>
               <td class="text-center font-semibold text-emerald-400">${p.def.PO}</td>
@@ -1570,16 +1842,20 @@
           const ip = `${Math.floor(p.outsRecorded / 3)}.${p.outsRecorded % 3}`;
           return `
             <tr class="text-slate-300">
+              <td class="text-center font-mono text-amber-400">${p.jersey || '-'}</td>
               <td class="py-1.5 font-semibold">${p.name}</td>
               <td class="text-center">${ip}</td>
+              <td class="text-center font-bold text-white">${p.pitchesTotal}</td>
+              <td class="text-center text-sky-400">${p.pitchesBalls}</td>
+              <td class="text-center text-amber-400">${p.pitchesStrikes}</td>
               <td class="text-center">${p.H}</td>
               <td class="text-center">${p.R}</td>
               <td class="text-center">${p.ER}</td>
               <td class="text-center">${p.BB}</td>
+              <td class="text-center">${p.IBB}</td>
               <td class="text-center">${p.SO}</td>
               <td class="text-center">${p.HR}</td>
               <td class="text-center text-amber-400">${p.WP}</td>
-              <td class="text-center">${p.HBP}</td>
             </tr>
           `;
         }).join('');
@@ -1658,7 +1934,7 @@
           const ip = `${Math.floor(p.outsRecorded / 3)}.${p.outsRecorded % 3}`;
           html += `
             <div class="flex items-center justify-between gap-2">
-              <span class="text-slate-300">${p.name} <span class="text-slate-400">(${ip} IP, ${p.R} C, ${p.SO} K)</span></span>
+              <span class="text-slate-300">${formatPlayerTag(p)} <span class="text-slate-400">(${ip} IP, ${p.pitchesTotal} PT [${p.pitchesBalls}B/${p.pitchesStrikes}S])</span></span>
               <select id="dec-${side}-${idx}" class="bg-slate-900 border border-slate-600 rounded px-2 py-1 font-bold text-amber-400">
                 <option value="" ${p.decision === '' ? 'selected' : ''}>Sin dec.</option>
                 <option value="W" ${p.decision === 'W' ? 'selected' : ''}>W (Ganado)</option>
@@ -1719,7 +1995,7 @@
 
       doc.setFontSize(13);
       doc.setFont('helvetica', 'bold');
-      doc.text('LIGA DE SÓFTBOL INTERESTUDIANTIL - FACULTAD DE CIENCIAS UCV', 14, 12);
+      doc.text('LIGA DE SÓFTBOL INTERESTUDIANTIL (MODIFICADO) - FACULTAD DE CIENCIAS UCV', 14, 12);
 
       doc.setFontSize(8.5);
       doc.setFont('helvetica', 'normal');
@@ -1744,7 +2020,7 @@
         headStyles: { fillColor: [30, 41, 59] }
       });
 
-      // Bateo + Defensiva lado a lado (Sin SH)
+      // Bateo + Defensiva lado a lado con columna Camisa (#)
       let currentY = doc.lastAutoTable.finalY + 4;
       const buildTeamBoxTable = (side, startX) => {
         const t = gameState.teams[side];
@@ -1756,9 +2032,9 @@
         const body = allBatters.map(p => {
           const nameLabel = `${p.name}${p.reentered ? ' (RE)' : (!p.isStarter ? ' (Sub)' : '')}`;
           return [
-            p.slot, nameLabel, p.pos, p.stats.AB, p.stats.R, p.stats.H,
-            p.stats['2B'], p.stats['3B'], p.stats.HR, p.stats.RBI, p.stats.BB, p.stats.SO,
-            p.stats.SB, p.stats.CS, p.stats.HBP, p.stats.SF,
+            p.slot, p.jersey || '-', nameLabel, p.pos, p.stats.AB, p.stats.R, p.stats.H,
+            p.stats['2B'], p.stats['3B'], p.stats.HR, p.stats.RBI, p.stats.BB, p.stats.IBB, p.stats.SO,
+            p.stats.SB, p.stats.CS, p.stats.SF,
             p.def.PO, p.def.A, p.def.E, p.def.PB || 0
           ];
         });
@@ -1766,7 +2042,7 @@
         const flexPitchers = t.allPlayers.filter(p => p.isFlex);
         flexPitchers.forEach(fp => {
           body.push([
-            'FLX', fp.name, 'P', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-',
+            'FLX', fp.jersey || '-', fp.name, 'P', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-', '-',
             fp.def.PO, fp.def.A, fp.def.E, 0
           ]);
         });
@@ -1774,44 +2050,48 @@
         doc.autoTable({
           startY: currentY + 1.5,
           margin: { left: startX },
-          tableWidth: 126,
-          head: [['#', 'Jugador', 'Pos', 'VB', 'C', 'H', '2B', '3B', 'HR', 'CI', 'BB', 'K', 'SB', 'CS', 'GP', 'SF', 'PO', 'A', 'E', 'PB']],
+          tableWidth: 127,
+          head: [['Ord', '#', 'Jugador', 'Pos', 'VB', 'C', 'H', '2B', '3B', 'HR', 'CI', 'BB', 'IBB', 'K', 'SB', 'CS', 'SF', 'PO', 'A', 'E', 'PB']],
           body,
           theme: 'striped',
-          styles: { fontSize: 5.5, cellPadding: 0.8, halign: 'center' },
-          columnStyles: { 1: { halign: 'left', cellWidth: 25 } },
+          styles: { fontSize: 5.3, cellPadding: 0.7, halign: 'center' },
+          columnStyles: { 2: { halign: 'left', cellWidth: 23 } },
           headStyles: { fillColor: [15, 23, 42] }
         });
       };
 
-      buildTeamBoxTable('away', 12);
+      buildTeamBoxTable('away', 11);
       const leftFinalY = doc.lastAutoTable.finalY;
       buildTeamBoxTable('home', 142);
       const rightFinalY = doc.lastAutoTable.finalY;
 
-      // Pitcheo completo
+      // Pitcheo completo con Camisa (#), PT, Bolas (B) y Strikes (S)
       const pitchY = Math.max(leftFinalY, rightFinalY) + 4;
       doc.setFontSize(9);
       doc.setFont('helvetica', 'bold');
-      doc.text('Resumen de Pitcheo', 12, pitchY);
+      doc.text('Resumen de Pitcheo', 11, pitchY);
 
       const pitchRows = [];
       ['away', 'home'].forEach(side => {
         const t = gameState.teams[side];
         t.pitchers.forEach(p => {
           const ip = `${Math.floor(p.outsRecorded / 3)}.${p.outsRecorded % 3}`;
-          pitchRows.push([t.name, p.name, p.decision || '-', ip, p.H, p.R, p.ER, p.BB, p.SO, p.HR, p.WP, p.HBP]);
+          pitchRows.push([
+            t.name, p.jersey || '-', p.name, p.decision || '-', ip,
+            p.pitchesTotal, p.pitchesBalls, p.pitchesStrikes,
+            p.H, p.R, p.ER, p.BB, p.IBB, p.SO, p.HR, p.WP
+          ]);
         });
       });
 
       doc.autoTable({
         startY: pitchY + 1.5,
-        margin: { left: 12 },
-        head: [['Equipo', 'Lanzador', 'DEC', 'IP', 'H', 'C', 'CL', 'BB', 'K', 'HR', 'WP', 'GP']],
+        margin: { left: 11 },
+        head: [['Equipo', '#', 'Lanzador', 'DEC', 'IP', 'PT', 'B', 'S', 'H', 'C', 'CL', 'BB', 'IBB', 'K', 'HR', 'WP']],
         body: pitchRows,
         theme: 'grid',
         styles: { fontSize: 7, halign: 'center', cellPadding: 1 },
-        columnStyles: { 0: { halign: 'left' }, 1: { halign: 'left' }, 2: { fontStyle: 'bold' } },
+        columnStyles: { 0: { halign: 'left' }, 2: { halign: 'left' }, 3: { fontStyle: 'bold' }, 5: { fontStyle: 'bold' } },
         headStyles: { fillColor: [30, 41, 59] }
       });
 
