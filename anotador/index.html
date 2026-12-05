@@ -246,16 +246,22 @@
 
       <!-- DERECHA: BATEADOR, ZONA Y BOTONERA OFENSIVA -->
       <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
-        <!-- BATEADOR Y PITCHER -->
+        <!-- BATEADOR Y PITCHER CON CONTROL MANUAL DE TURNO -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-800/70 p-2.5 rounded-lg border border-slate-700/70">
-          <div>
-            <div class="flex items-center gap-2">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-1.5">
               <span class="text-[10px] uppercase tracking-wider text-amber-400 font-semibold">Al Bate</span>
               <button onclick="quickEditCurrentBatter()" class="text-[10px] bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-1.5 py-0.5 rounded font-semibold">
-                ✏️ Editar Nombre / #
+                ✏️ Nombre / #
+              </button>
+              <button onclick="shiftBatterOrder(-1)" class="text-[10px] bg-slate-700 hover:bg-slate-600 text-slate-200 px-1.5 py-0.5 rounded" title="Retroceder turno al bate">
+                ◀ Turno Ant.
+              </button>
+              <button onclick="shiftBatterOrder(1)" class="text-[10px] bg-slate-700 hover:bg-slate-600 text-slate-200 px-1.5 py-0.5 rounded" title="Avanzar turno al bate">
+                Sig. Turno ▶
               </button>
             </div>
-            <p id="current-batter-display" onclick="quickEditCurrentBatter()" class="text-sm sm:text-base font-bold text-white cursor-pointer hover:text-amber-300">#1 Bateador</p>
+            <p id="current-batter-display" onclick="quickEditCurrentBatter()" class="text-sm sm:text-base font-bold text-white cursor-pointer hover:text-amber-300">Ord 1: Bateador</p>
             <p id="current-batter-stats" class="text-xs text-slate-400">Hoy: 0-0</p>
           </div>
           <div class="sm:text-right">
@@ -384,16 +390,16 @@
           <tbody id="live-defense-body" class="divide-y divide-slate-800/60"></tbody>
         </table>
 
-        <!-- TABLA PITCHEO CON LANZAMIENTOS TOTALES (PT), BOLAS (B) Y STRIKES (S) -->
+        <!-- TABLA PITCHEO -->
         <table id="table-live-pit" class="hidden w-full text-left text-xs">
           <thead>
             <tr class="text-slate-400 border-b border-slate-800">
               <th class="text-center">Cam</th>
               <th>Lanzador</th>
               <th class="text-center">IP</th>
-              <th class="text-center" title="Pitcheos Totales">PT</th>
-              <th class="text-center text-sky-400" title="Bolas">B</th>
-              <th class="text-center text-amber-400" title="Strikes">S</th>
+              <th class="text-center">PT</th>
+              <th class="text-center text-sky-400">B</th>
+              <th class="text-center text-amber-400">S</th>
               <th class="text-center">H</th>
               <th class="text-center">C</th>
               <th class="text-center">CL</th>
@@ -521,7 +527,7 @@
       { num: 10, pos: 'SF', label: '10 (SF)' }
     ];
 
-    const STORAGE_KEY = 'liga_softbol_ciencias_game_state_v7';
+    const STORAGE_KEY = 'liga_softbol_ciencias_game_state_v8';
     let gameState = null;
     let historyStack = [];
     let selectedZone = 6;
@@ -794,7 +800,8 @@
     function getCurrentBatter() {
       const side = getBattingSide();
       const team = gameState.teams[side];
-      const slotObj = team.lineup[team.batterIndex % team.lineup.length];
+      const safeIndex = ((team.batterIndex % team.lineup.length) + team.lineup.length) % team.lineup.length;
+      const slotObj = team.lineup[safeIndex];
       return getPlayerById(team, slotObj.activePlayerId);
     }
 
@@ -826,8 +833,21 @@
 
     function nextBatter() {
       const side = getBattingSide();
-      gameState.teams[side].batterIndex = (gameState.teams[side].batterIndex + 1) % gameState.teams[side].lineup.length;
+      const len = gameState.teams[side].lineup.length;
+      gameState.teams[side].batterIndex = (gameState.teams[side].batterIndex + 1) % len;
       resetCount();
+    }
+
+    // AJUSTE MANUAL DE TURNO AL BATE (PARA CORREGIR ORDEN AL INSTANTE)
+    function shiftBatterOrder(delta) {
+      pushHistory();
+      const side = getBattingSide();
+      const team = gameState.teams[side];
+      const len = team.lineup.length;
+      team.batterIndex = (((team.batterIndex + delta) % len) + len) % len;
+      resetCount();
+      saveState();
+      renderAll();
     }
 
     function addLog(text) {
@@ -1030,7 +1050,6 @@
       }
     }
 
-    // REGISTRO DE PITCHEOS (BOLA, STRIKE, FOUL) CON CONTEO DE PT, B Y S
     function recordPitch(type) {
       pushHistory();
       const batter = getCurrentBatter();
@@ -1245,7 +1264,6 @@
       renderAll();
     }
 
-    // BATAZOS (+1 LANZAMIENTO TOTAL Y +1 STRIKE POR SWING EN JUEGO)
     function recordAtBat(result) {
       pushHistory();
       const batSide = getBattingSide();
@@ -1257,7 +1275,6 @@
       const zoneText = `al ${zObj.num} (${zObj.pos})`;
       let runsThisPlay = 0;
 
-      // Todo batazo en juego consume 1 pitcheo (contado como strike / swing)
       pitcher.pitchesTotal += 1;
       pitcher.pitchesStrikes += 1;
 
@@ -1453,7 +1470,6 @@
       renderAll();
     }
 
-    // SUSTITUCIONES Y REINGRESO OFICIAL (RE)
     function openSubstitutionModal(side) {
       const team = gameState.teams[side];
       document.getElementById('sub-modal-title').textContent = `Sustituciones y Reingreso — ${team.name}`;
@@ -1575,7 +1591,6 @@
       renderAll();
     }
 
-    // CAMBIOS INTERNOS DE POSICIÓN DEFENSIVA
     function openPositionsModal() {
       const fldSide = getFieldingSide();
       const team = gameState.teams[fldSide];
@@ -1766,7 +1781,7 @@
       const batter = getCurrentBatter();
       const batSide = getBattingSide();
       const batTeam = gameState.teams[batSide];
-      const slotOrder = (batTeam.batterIndex % batTeam.lineup.length) + 1;
+      const slotOrder = (((batTeam.batterIndex % batTeam.lineup.length) + batTeam.lineup.length) % batTeam.lineup.length) + 1;
       document.getElementById('current-batter-display').textContent = `Ord ${slotOrder}: ${formatPlayerTag(batter)}${batter.reentered ? ' (RE)' : ''} (${batter.pos})`;
       document.getElementById('current-batter-stats').textContent = `Hoy: ${batter.stats.H}-${batter.stats.AB} | ${batter.stats.RBI} CI | ${batter.stats.BB} BB`;
 
@@ -1783,7 +1798,7 @@
         document.getElementById('boxscore-team-label').textContent = `Bateando: ${team.name}`;
         const tbody = document.getElementById('live-boxscore-body');
 
-        const activeSlotIdx = team.batterIndex % team.lineup.length;
+        const activeSlotIdx = ((team.batterIndex % team.lineup.length) + team.lineup.length) % team.lineup.length;
         const allBatters = team.allPlayers.filter(p => p.slot > 0).sort((a, b) => a.slot - b.slot);
 
         tbody.innerHTML = allBatters.map(p => {
@@ -1874,7 +1889,6 @@
       }
     }
 
-    // DECISIONES DE PITCHEO (W / L / SV)
     function computePitchingDecisions() {
       const away = gameState.teams.away;
       const home = gameState.teams.home;
@@ -2001,7 +2015,6 @@
       doc.setFont('helvetica', 'normal');
       doc.text(`Planilla Oficial de Anotación | Juego: ${gameState.meta.gameId} | Fecha: ${gameState.meta.date}`, 14, 17);
 
-      // Line Score
       const totalCols = Math.max(7, gameState.teams.away.innings.length);
       const lsHead = [['Equipo', ...Array.from({ length: totalCols }, (_, i) => `${i + 1}`), 'C', 'H', 'E']];
       const lsBody = ['away', 'home'].map(side => {
@@ -2020,7 +2033,6 @@
         headStyles: { fillColor: [30, 41, 59] }
       });
 
-      // Bateo + Defensiva lado a lado con columna Camisa (#)
       let currentY = doc.lastAutoTable.finalY + 4;
       const buildTeamBoxTable = (side, startX) => {
         const t = gameState.teams[side];
@@ -2065,7 +2077,6 @@
       buildTeamBoxTable('home', 142);
       const rightFinalY = doc.lastAutoTable.finalY;
 
-      // Pitcheo completo con Camisa (#), PT, Bolas (B) y Strikes (S)
       const pitchY = Math.max(leftFinalY, rightFinalY) + 4;
       doc.setFontSize(9);
       doc.setFont('helvetica', 'bold');
