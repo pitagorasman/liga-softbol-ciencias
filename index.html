@@ -234,7 +234,7 @@
             </div>
 
             <div id="admin-controls" class="hidden space-y-6">
-                <!-- NUEVA TARJETA: SUBIR JSON DE JUEGO DESDE LA APP DE ANOTACIÓN -->
+                <!-- SUBIR JSON DE JUEGO DESDE LA APP DE ANOTACIÓN -->
                 <div class="bg-gradient-to-r from-[#003049] to-[#00486e] text-white p-6 rounded-3xl shadow-xl border-2 border-[#f77f00]">
                     <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                         <div>
@@ -243,14 +243,17 @@
                                 <i class="fa-solid fa-file-import text-amber-400"></i> Subir Juego Oficial desde App Anotador (.json)
                             </h3>
                             <p class="text-xs text-slate-200 mt-1">
-                                Carga el archivo <code>.json</code> exportado al finalizar un partido para sumar automáticamente los numeritos de bateo y pitcheo de cada jugador y actualizar el marcador.
+                                Carga el archivo <code>.json</code> exportado al finalizar un partido para sumar automáticamente los numeritos. Para que quede público en GitHub Pages, luego presiona <strong>"Descargar index.html Actualizado"</strong> y súbelo a tu repositorio.
                             </p>
                         </div>
-                        <div class="w-full md:w-auto">
+                        <div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
                             <label class="cursor-pointer bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black py-3 px-5 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg transition">
-                                <i class="fa-solid fa-upload"></i> Seleccionar JSON del Juego
+                                <i class="fa-solid fa-upload"></i> 1. Subir JSON Juego
                                 <input type="file" id="importGameSheetInput" accept=".json" onchange="importMatchSheetJSON(event)" class="hidden">
                             </label>
+                            <button onclick="exportUpdatedHTML()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black py-3 px-5 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg transition">
+                                <i class="fa-solid fa-code"></i> 2. Descargar HTML Público
+                            </button>
                         </div>
                     </div>
                     <div id="matchImportFeedback" class="hidden mt-4 bg-black/30 border border-white/15 rounded-2xl p-4 text-xs space-y-1"></div>
@@ -366,21 +369,21 @@
         let teamNames = {1:"Ciencias",2:"Ingeniería",3:"Humanidades",4:"FaCES",5:"Derecho"};
 
         const defaultPlayers = [
-            {"name":"Luis Flores","team":"Ciencias","type":"Bateador","vb":10,"h":7,"d2b":1,"d3b":0,"hr":0,"bb":1,"sf":0,"ci":1,"ca":4,"k":0},
-            {"name":"Jose Yvimas","team":"Ciencias","type":"Bateador","vb":16,"h":6,"d2b":1,"d3b":1,"hr":0,"bb":2,"sf":0,"ci":4,"ca":4,"k":0},
-            {"name":"Pedro Machado","team":"Ciencias","type":"Bateador","vb":11,"h":7,"d2b":1,"d3b":1,"hr":2,"bb":2,"sf":0,"ci":4,"ca":6,"k":0},
-            {"name":"Donander Huertas","team":"Ciencias","type":"Bateador","vb":4,"h":3,"d2b":0,"d3b":0,"hr":0,"bb":1,"sf":0,"ci":0,"ca":1,"k":0},
-            {"name":"Yosnir Toro","team":"Ciencias","type":"Bateador","vb":12,"h":6,"d2b":2,"d3b":0,"hr":1,"bb":2,"sf":0,"ci":7,"ca":5,"k":0},
-            {"name":"Alejandro Alcala","team":"Ciencias","type":"Bateador","vb":9,"h":3,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":3,"ca":1,"k":0},
+            {"name":"Luis Flores","team":"Ciencias","type":"Bateador","vb":13,"h":8,"d2b":1,"d3b":0,"hr":0,"bb":2,"sf":0,"ci":2,"ca":4,"k":1},
+            {"name":"Jose Yvimas","team":"Ciencias","type":"Bateador","vb":20,"h":7,"d2b":1,"d3b":1,"hr":0,"bb":2,"sf":0,"ci":4,"ca":5,"k":1},
+            {"name":"Pedro Machado","team":"Ciencias","type":"Bateador","vb":15,"h":9,"d2b":1,"d3b":1,"hr":2,"bb":2,"sf":0,"ci":4,"ca":8,"k":0},
+            {"name":"Donander Huertas","team":"Ciencias","type":"Bateador","vb":5,"h":3,"d2b":0,"d3b":0,"hr":0,"bb":1,"sf":0,"ci":0,"ca":2,"k":0},
+            {"name":"Yosnir Toro","team":"Ciencias","type":"Bateador","vb":16,"h":9,"d2b":3,"d3b":0,"hr":2,"bb":2,"sf":0,"ci":10,"ca":8,"k":1},
+            {"name":"Alejandro Alcala","team":"Ciencias","type":"Bateador","vb":11,"h":5,"d2b":0,"d3b":0,"hr":0,"bb":1,"sf":1,"ci":5,"ca":4,"k":0},
             {"name":"Jose Salazar","team":"Ciencias","type":"Bateador","vb":4,"h":3,"d2b":0,"d3b":1,"hr":0,"bb":1,"sf":0,"ci":2,"ca":1,"k":0},
-            {"name":"Juan Rodriguez","team":"Ciencias","type":"Bateador","vb":11,"h":2,"d2b":0,"d3b":0,"hr":1,"bb":2,"sf":0,"ci":2,"ca":3,"k":1},
+            {"name":"Juan Rodriguez","team":"Ciencias","type":"Bateador","vb":14,"h":4,"d2b":0,"d3b":0,"hr":2,"bb":3,"sf":0,"ci":4,"ca":6,"k":1},
             {"name":"Miguel Viera","team":"Ciencias","type":"Bateador","vb":1,"h":0,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":0,"k":1},
             {"name":"Bryant Rivas","team":"Ciencias","type":"Bateador","vb":3,"h":1,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":2,"ca":1,"k":0},
             {"name":"Luis Bruzual","team":"Ciencias","type":"Bateador","vb":8,"h":3,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":2,"k":0},
             {"name":"Samuel Olivo","team":"Ciencias","type":"Bateador","vb":1,"h":0,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":0,"k":0},
             {"name":"Gabriel Peña","team":"Ciencias","type":"Bateador","vb":9,"h":7,"d2b":3,"d3b":1,"hr":2,"bb":0,"sf":0,"ci":8,"ca":6,"k":0},
             {"name":"Meillen Rivas","team":"Ciencias","type":"Bateador","vb":5,"h":1,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":1,"ca":0,"k":0},
-            {"name":"Yonayvert Melendrez","team":"Ciencias","type":"Bateador","vb":9,"h":4,"d2b":0,"d3b":1,"hr":0,"bb":3,"sf":0,"ci":1,"ca":3,"k":0},
+            {"name":"Yonayvert Melendrez","team":"Ciencias","type":"Bateador","vb":13,"h":7,"d2b":0,"d3b":1,"hr":0,"bb":4,"sf":0,"ci":2,"ca":5,"k":0},
             {"name":"Kevin Gomez","team":"Ingeniería","type":"Bateador","vb":5,"h":2,"d2b":0,"d3b":1,"hr":0,"bb":1,"sf":0,"ci":0,"ca":2,"k":0},
             {"name":"Gabriel Gutierrez","team":"Ingeniería","type":"Bateador","vb":8,"h":2,"d2b":0,"d3b":1,"hr":0,"bb":2,"sf":0,"ci":2,"ca":4,"k":0},
             {"name":"Jesus Saez","team":"Ingeniería","type":"Bateador","vb":12,"h":8,"d2b":3,"d3b":0,"hr":2,"bb":1,"sf":0,"ci":7,"ca":5,"k":1},
@@ -412,32 +415,32 @@
             {"name":"Juvenal Jimenez (P)","team":"FaCES","type":"Lanzador","jl":2,"jg":0,"jp":0,"js":0,"ip":6.1,"h":20,"cl":15,"bb":3,"k":0,"era":16.58},
             {"name":"Jose Torrealba (P)","team":"FaCES","type":"Lanzador","jl":5,"jg":2,"jp":1,"js":0,"ip":16,"h":30,"cl":16,"bb":3,"k":0,"era":7},
             {"name":"Daniel Martinez","team":"Humanidades","type":"Bateador","vb":4,"h":0,"d2b":0,"d3b":0,"hr":0,"bb":2,"sf":0,"ci":0,"ca":0,"k":0},
-            {"name":"Manuel Aguiar","team":"Humanidades","type":"Bateador","vb":12,"h":2,"d2b":1,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":2,"ca":1,"k":0},
+            {"name":"Manuel Aguiar","team":"Humanidades","type":"Bateador","vb":13,"h":2,"d2b":1,"d3b":0,"hr":0,"bb":1,"sf":1,"ci":2,"ca":1,"k":0},
             {"name":"Hector Marquez","team":"Humanidades","type":"Bateador","vb":2,"h":1,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":1,"k":0},
-            {"name":"Edgar Machado","team":"Humanidades","type":"Bateador","vb":13,"h":7,"d2b":0,"d3b":0,"hr":2,"bb":1,"sf":0,"ci":5,"ca":3,"k":1},
-            {"name":"Daniel Chaparro","team":"Humanidades","type":"Bateador","vb":13,"h":8,"d2b":3,"d3b":0,"hr":0,"bb":1,"sf":0,"ci":3,"ca":4,"k":1},
-            {"name":"Yonaiker Monterola","team":"Humanidades","type":"Bateador","vb":8,"h":3,"d2b":2,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":2,"ca":2,"k":0},
-            {"name":"William Chacon","team":"Humanidades","type":"Bateador","vb":12,"h":7,"d2b":3,"d3b":0,"hr":0,"bb":3,"sf":0,"ci":0,"ca":5,"k":0},
-            {"name":"Alvaro Mitrotti","team":"Humanidades","type":"Bateador","vb":7,"h":5,"d2b":0,"d3b":0,"hr":1,"bb":1,"sf":0,"ci":4,"ca":1,"k":1},
+            {"name":"Edgar Machado","team":"Humanidades","type":"Bateador","vb":15,"h":7,"d2b":0,"d3b":0,"hr":2,"bb":2,"sf":0,"ci":5,"ca":4,"k":1},
+            {"name":"Daniel Chaparro","team":"Humanidades","type":"Bateador","vb":15,"h":9,"d2b":3,"d3b":0,"hr":1,"bb":2,"sf":0,"ci":5,"ca":6,"k":1},
+            {"name":"Yonaiker Monterola","team":"Humanidades","type":"Bateador","vb":11,"h":4,"d2b":2,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":3,"ca":3,"k":0},
+            {"name":"William Chacon","team":"Humanidades","type":"Bateador","vb":14,"h":9,"d2b":4,"d3b":0,"hr":0,"bb":4,"sf":0,"ci":0,"ca":7,"k":0},
+            {"name":"Alvaro Mitrotti","team":"Humanidades","type":"Bateador","vb":10,"h":7,"d2b":1,"d3b":0,"hr":1,"bb":1,"sf":0,"ci":6,"ca":1,"k":1},
             {"name":"Yonmar Montoya","team":"Humanidades","type":"Bateador","vb":2,"h":1,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":1,"ca":0,"k":0},
-            {"name":"Jesus Briceño","team":"Humanidades","type":"Bateador","vb":6,"h":0,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":0,"k":0},
+            {"name":"Jesus Briceño","team":"Humanidades","type":"Bateador","vb":7,"h":0,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":0,"k":0},
             {"name":"Asdrubal Polidor","team":"Humanidades","type":"Bateador","vb":5,"h":0,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":1,"k":0},
             {"name":"Yonmar Montoya (P)","team":"Humanidades","type":"Lanzador","jl":3,"jg":1,"jp":1,"js":0,"ip":8,"h":10,"cl":8,"bb":7,"k":0,"era":7},
             {"name":"Luis Salazar (P)","team":"Humanidades","type":"Lanzador","jl":4,"jg":0,"jp":0,"js":1,"ip":6,"h":7,"cl":8,"bb":5,"k":0,"era":9.33},
-            {"name":"Reinaldo Díaz","team":"Ciencias","type":"Bateador","vb":10,"h":7,"d2b":0,"d3b":0,"hr":1,"bb":0,"sf":0,"ci":2,"ca":3,"k":0},
+            {"name":"Reinaldo Díaz","team":"Ciencias","type":"Bateador","vb":12,"h":9,"d2b":1,"d3b":0,"hr":1,"bb":0,"sf":1,"ci":4,"ca":4,"k":0},
             {"name":"Sebastian Fernandez","team":"Ciencias","type":"Bateador","vb":5,"h":2,"d2b":0,"d3b":0,"hr":0,"bb":1,"sf":0,"ci":0,"ca":1,"k":0},
-            {"name":"Cesar Bastidas","team":"Ciencias","type":"Bateador","vb":11,"h":6,"d2b":4,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":5,"ca":3,"k":1},
-            {"name":"Juan Subero","team":"Ciencias","type":"Bateador","vb":5,"h":1,"d2b":0,"d3b":0,"hr":0,"bb":1,"sf":0,"ci":0,"ca":0,"k":0},
+            {"name":"Cesar Bastidas","team":"Ciencias","type":"Bateador","vb":14,"h":7,"d2b":4,"d3b":1,"hr":0,"bb":1,"sf":0,"ci":8,"ca":4,"k":1},
+            {"name":"Juan Subero","team":"Ciencias","type":"Bateador","vb":8,"h":2,"d2b":1,"d3b":0,"hr":0,"bb":2,"sf":0,"ci":1,"ca":2,"k":1},
             {"name":"Reinaldo Díaz (P)","team":"Ciencias","type":"Lanzador","jl":1,"jg":0,"jp":0,"js":0,"ip":0.1,"h":3,"cl":4,"bb":2,"k":0,"era":84},
             {"name":"Pedro Machado (P)","team":"Ciencias","type":"Lanzador","jl":2,"jg":1,"jp":1,"js":0,"ip":6.2,"h":6,"cl":3,"bb":8,"k":1,"era":3.15},
-            {"name":"Daniel Peñaloza","team":"Humanidades","type":"Bateador","vb":8,"h":1,"d2b":0,"d3b":0,"hr":0,"bb":3,"sf":0,"ci":0,"ca":2,"k":0},
+            {"name":"Daniel Peñaloza","team":"Humanidades","type":"Bateador","vb":11,"h":3,"d2b":0,"d3b":0,"hr":0,"bb":3,"sf":0,"ci":0,"ca":2,"k":0},
             {"name":"Hernan Santiago","team":"Humanidades","type":"Bateador","vb":3,"h":0,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":0,"k":0},
-            {"name":"Jesus Ojeda","team":"Humanidades","type":"Bateador","vb":5,"h":2,"d2b":0,"d3b":0,"hr":0,"bb":1,"sf":0,"ci":1,"ca":1,"k":0},
+            {"name":"Jesus Ojeda","team":"Humanidades","type":"Bateador","vb":7,"h":2,"d2b":0,"d3b":0,"hr":0,"bb":1,"sf":0,"ci":1,"ca":1,"k":0},
             {"name":"Luis Salazar","team":"Humanidades","type":"Bateador","vb":3,"h":0,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":0,"k":0},
-            {"name":"Ederson Cisneros","team":"Humanidades","type":"Bateador","vb":0,"h":0,"d2b":0,"d3b":0,"hr":0,"bb":1,"sf":0,"ci":0,"ca":0,"k":0},
+            {"name":"Ederson Cisneros","team":"Humanidades","type":"Bateador","vb":1,"h":0,"d2b":0,"d3b":0,"hr":0,"bb":1,"sf":0,"ci":0,"ca":0,"k":0},
             {"name":"Moises Godoy","team":"Humanidades","type":"Bateador","vb":1,"h":0,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":0,"k":1},
             {"name":"Joshua Cardenas","team":"Humanidades","type":"Bateador","vb":9,"h":3,"d2b":1,"d3b":0,"hr":1,"bb":1,"sf":0,"ci":1,"ca":2,"k":0},
-            {"name":"Ederson Cisneros (P)","team":"Humanidades","type":"Lanzador","jl":1,"jg":0,"jp":0,"js":0,"ip":1.1,"h":4,"cl":1,"bb":0,"k":0,"era":5.25},
+            {"name":"Ederson Cisneros (P)","team":"Humanidades","type":"Lanzador","jl":2,"jg":0,"jp":0,"js":0,"ip":3.2,"h":8,"cl":5,"bb":3,"k":1,"era":9.55},
             {"name":"Kendell Castellanos","team":"Ingeniería","type":"Bateador","vb":3,"h":1,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":1,"k":0},
             {"name":"Jimmy Carvajal","team":"Ingeniería","type":"Bateador","vb":3,"h":2,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":1,"k":0},
             {"name":"Jose Martinez","team":"Ingeniería","type":"Bateador","vb":6,"h":4,"d2b":1,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":3,"ca":3,"k":0},
@@ -459,10 +462,10 @@
             {"name":"Jefran Flores (P)","team":"Ciencias","type":"Lanzador","jl":1,"jg":0,"jp":1,"js":0,"ip":1,"h":6,"cl":6,"bb":3,"k":0,"era":42},
             {"name":"Miguel Medina","team":"FaCES","type":"Bateador","vb":5,"h":3,"d2b":0,"d3b":0,"hr":1,"bb":5,"sf":0,"ci":3,"ca":5,"k":0},
             {"name":"Leonardo La Cruz","team":"FaCES","type":"Bateador","vb":1,"h":1,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":0,"k":0},
-            {"name":"Deivis Camacho","team":"Ciencias","type":"Bateador","vb":6,"h":1,"d2b":0,"d3b":1,"hr":0,"bb":0,"sf":0,"ci":0,"ca":2,"k":0},
+            {"name":"Deivis Camacho","team":"Ciencias","type":"Bateador","vb":9,"h":1,"d2b":0,"d3b":1,"hr":0,"bb":1,"sf":0,"ci":0,"ca":2,"k":2},
             {"name":"Luis Flores Soler","team":"Ciencias","type":"Bateador","vb":3,"h":1,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":1,"k":0},
             {"name":"Mauricio Hernandez","team":"Ciencias","type":"Bateador","vb":1,"h":0,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":0,"k":0},
-            {"name":"Deivis Camacho (P)","team":"Ciencias","type":"Lanzador","jl":2,"jg":1,"jp":0,"js":0,"ip":8,"h":9,"cl":5,"bb":1,"k":1,"era":4.38},
+            {"name":"Deivis Camacho (P)","team":"Ciencias","type":"Lanzador","jl":3,"jg":2,"jp":0,"js":0,"ip":14,"h":19,"cl":12,"bb":6,"k":2,"era":6},
             {"name":"Edgar Rodriguez","team":"Derecho","type":"Bateador","vb":2,"h":1,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":0,"k":0},
             {"name":"Luis Davalillo","team":"Derecho","type":"Bateador","vb":9,"h":5,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":5,"k":0},
             {"name":"Byron Doria","team":"Derecho","type":"Bateador","vb":1,"h":0,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":0,"k":0},
@@ -480,10 +483,10 @@
             {"name":"Emmanuel Losano (P)","team":"Derecho","type":"Lanzador","jl":2,"jg":0,"jp":0,"js":1,"ip":5,"h":11,"cl":9,"bb":4,"k":0,"era":12.6},
             {"name":"Jesus Hidalgo","team":"Derecho","type":"Bateador","vb":4,"h":1,"d2b":0,"d3b":0,"hr":1,"bb":0,"sf":0,"ci":2,"ca":1,"k":0},
             {"name":"Moises Solano","team":"Derecho","type":"Bateador","vb":1,"h":1,"d2b":0,"d3b":0,"hr":0,"bb":1,"sf":0,"ci":1,"ca":0,"k":0},
-            {"name":"Johan Rodriguez","team":"Humanidades","type":"Bateador","vb":8,"h":1,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":1,"k":0},
-            {"name":"Jhon Manaure","team":"Humanidades","type":"Bateador","vb":5,"h":2,"d2b":1,"d3b":0,"hr":1,"bb":0,"sf":0,"ci":2,"ca":3,"k":1},
-            {"name":"Gabriel Davoin","team":"Humanidades","type":"Bateador","vb":5,"h":1,"d2b":0,"d3b":1,"hr":0,"bb":1,"sf":0,"ci":1,"ca":2,"k":0},
-            {"name":"Jhoan Rodriguez (P)","team":"Humanidades","type":"Lanzador","jl":1,"jg":0,"jp":1,"js":0,"ip":5.1,"h":9,"cl":7,"bb":3,"k":0,"era":9.19},
+            {"name":"Johan Rodriguez","team":"Humanidades","type":"Bateador","vb":11,"h":1,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":1,"k":1},
+            {"name":"Jhon Manaure","team":"Humanidades","type":"Bateador","vb":5,"h":2,"d2b":1,"d3b":0,"hr":1,"bb":1,"sf":0,"ci":2,"ca":3,"k":1},
+            {"name":"Gabriel Davoin","team":"Humanidades","type":"Bateador","vb":8,"h":3,"d2b":1,"d3b":1,"hr":0,"bb":1,"sf":0,"ci":2,"ca":4,"k":0},
+            {"name":"Jhoan Rodriguez (P)","team":"Humanidades","type":"Lanzador","jl":2,"jg":0,"jp":1,"js":0,"ip":6.2,"h":14,"cl":8,"bb":6,"k":2,"era":8.4},
             {"name":"Reiner Wagner","team":"Ingeniería","type":"Bateador","vb":2,"h":0,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":0,"k":0},
             {"name":"Wilson Avila","team":"Ingeniería","type":"Bateador","vb":2,"h":0,"d2b":0,"d3b":0,"hr":0,"bb":1,"sf":0,"ci":0,"ca":1,"k":0},
             {"name":"Gregori Sosa","team":"Ingeniería","type":"Bateador","vb":2,"h":1,"d2b":0,"d3b":0,"hr":0,"bb":1,"sf":0,"ci":0,"ca":0,"k":0},
@@ -491,8 +494,8 @@
             {"name":"Alexander Rodriguez","team":"Ingeniería","type":"Bateador","vb":3,"h":0,"d2b":0,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":0,"k":0},
             {"name":"Raul Montoya","team":"Ingeniería","type":"Bateador","vb":1,"h":2,"d2b":1,"d3b":0,"hr":0,"bb":0,"sf":0,"ci":0,"ca":0,"k":0},
             {"name":"Raul Montoya (P)","team":"Ingeniería","type":"Lanzador","jl":1,"jg":0,"jp":1,"js":0,"ip":5.2,"h":11,"cl":6,"bb":3,"k":1,"era":7.41},
-            {"name":"Jhobanny Ortiz","team":"Humanidades","type":"Lanzador","jl":2,"jg":2,"jp":0,"js":0,"ip":9,"h":10,"cl":2,"bb":5,"k":3,"era":1.56},
-            {"name":"Jhobanny Ortíz","team":"Humanidades","type":"Bateador","vb":1,"h":1,"d2b":0,"d3b":0,"hr":0,"bb":1,"sf":0,"ci":0,"ca":1,"k":0},
+            {"name":"Jhobanny Ortiz","team":"Humanidades","type":"Lanzador","jl":3,"jg":2,"jp":1,"js":0,"ip":11.1,"h":19,"cl":10,"bb":6,"k":6,"era":6.18},
+            {"name":"Jhobanny Ortíz","team":"Humanidades","type":"Bateador","vb":2,"h":1,"d2b":0,"d3b":0,"hr":0,"bb":1,"sf":0,"ci":0,"ca":1,"k":0},
             {"name":"Luis Flores Soler (P)","team":"Ciencias","type":"Lanzador","jl":1,"jg":0,"jp":0,"js":0,"ip":2,"h":5,"cl":4,"bb":2,"k":0,"era":14}
         ];
 
@@ -509,7 +512,7 @@
             {"id":14,"homeIdx":2,"visitorIdx":3,"date":"Vie 23/10","slot":"01:00 PM","jornada":5,"status":"finished","scoreHome":1,"scoreVisitor":6},
             {"id":16,"homeIdx":4,"visitorIdx":3,"date":"Vie 13/11","slot":"01:00 PM","jornada":"Semifinal","status":"finished","scoreHome":2,"scoreVisitor":5},
             {"id":17,"homeIdx":5,"visitorIdx":1,"date":"Vie 13/11","slot":"03:00 PM","jornada":"Semifinal","status":"finished","scoreHome":10,"scoreVisitor":13},
-            {"id":18,"homeIdx":1,"visitorIdx":3,"date":"Vie 04/12","slot":"01:00 PM","jornada":"Gran Final","status":"pending","scoreHome":0,"scoreVisitor":0}
+            {"id":18,"homeIdx":1,"visitorIdx":3,"date":"Vie 04/12","slot":"01:00 PM","jornada":"Gran Final","status":"finished","scoreHome":19,"scoreVisitor":8}
         ];
 
         let players = [];
@@ -517,7 +520,6 @@
         let leagueStandings = [];
         let isAdminLoggedIn = false;
 
-        // Normalización inteligente de nombres para emparejar jugadores (elimina tildes, mayúsculas y sufijos "(P)" o " P")
         function normalizePlayerKey(rawName) {
             return (rawName || '')
                 .toLowerCase()
@@ -562,13 +564,13 @@
         }
 
         function initLeague() {
-            const savedNames = localStorage.getItem('LICS_teamNames_v25');
-            const savedPlayers = localStorage.getItem('LICS_players_v25');
-            const savedGames = localStorage.getItem('LICS_games_v25');
+            const savedNames = localStorage.getItem('LICS_teamNames_v26');
+            const savedPlayers = localStorage.getItem('LICS_players_v26');
+            const savedGames = localStorage.getItem('LICS_games_v26');
 
             teamNames = savedNames ? JSON.parse(savedNames) : { ...teamNames };
-            players = savedPlayers ? JSON.parse(savedPlayers) : [ ...defaultPlayers ];
-            games = savedGames ? JSON.parse(savedGames) : [ ...defaultGames ];
+            players = savedPlayers ? JSON.parse(savedPlayers) : JSON.parse(JSON.stringify(defaultPlayers));
+            games = savedGames ? JSON.parse(savedGames) : JSON.parse(JSON.stringify(defaultGames));
 
             players.forEach(p => {
                 if (p.k === null || p.k === undefined) p.k = 0;
@@ -590,9 +592,9 @@
         }
 
         function saveData() {
-            localStorage.setItem('LICS_teamNames_v25', JSON.stringify(teamNames));
-            localStorage.setItem('LICS_players_v25', JSON.stringify(players));
-            localStorage.setItem('LICS_games_v25', JSON.stringify(games));
+            localStorage.setItem('LICS_teamNames_v26', JSON.stringify(teamNames));
+            localStorage.setItem('LICS_players_v26', JSON.stringify(players));
+            localStorage.setItem('LICS_games_v26', JSON.stringify(games));
         }
 
         function unlockAdmin() {
@@ -714,7 +716,6 @@
             adminUpdatePlayerDropdown();
         }
 
-        // Ahora guarda índice real en `players` para distinguir Bateador vs Lanzador con exactamente el mismo nombre
         function adminUpdatePlayerDropdown() {
             const team = document.getElementById('adminLoadTeam').value;
             const playerSelect = document.getElementById('adminLoadPlayer');
@@ -1134,8 +1135,7 @@
                 totCI += (p.ci || 0); totBB += (p.bb || 0); totK += (p.k || 0); totSF += (p.sf || 0);
             });
 
-            const totSingles = Math.max(0, totH - (tot2B + tot3B + hrSumSafe(totHR)));
-            function hrSumSafe(v) { return v || 0; }
+            const totSingles = Math.max(0, totH - (tot2B + tot3B + totHR));
             const teamAVG = calculateAVG(totH, totVB);
             const teamOBP = calculateOBP(totH, totBB, totVB, totSF);
             const teamSLG = calculateSLG(totSingles, tot2B, tot3B, totHR, totVB);
@@ -1281,7 +1281,6 @@
             }
         }
 
-        // PERMITE MISMO NOMBRE COMO BATEADOR Y COMO LANZADOR (VALIDA POR NOMBRE + EQUIPO + ROL)
         function createNewPlayer() {
             const name = document.getElementById('adminNewPlayerName').value.trim();
             const team = document.getElementById('adminNewPlayerTeam').value;
@@ -1352,9 +1351,6 @@
             document.querySelectorAll('#adminFieldsBateador input, #adminFieldsLanzador input').forEach(inp => inp.value = "0");
         }
 
-        // =====================================================================
-        // IMPORTACIÓN DE PARTIDO DESDE LA APP DE ANOTACIÓN (.json)
-        // =====================================================================
         function findOfficialTeamName(rawName) {
             const normTarget = normalizeTeamKey(rawName);
             for (let i = 1; i <= TOTAL_TEAMS; i++) {
@@ -1408,7 +1404,7 @@
                     const homeInfo = findOfficialTeamName(sheet.teams.home.name);
 
                     if (!awayInfo || !homeInfo) {
-                        throw new Error(`No se reconocieron los equipos (${sheet.teams.away.name} vs ${sheet.teams.home.name}). Verifica que coincidan con los nombres oficiales de la liga.`);
+                        throw new Error(`No se reconocieron los equipos (${sheet.teams.away.name} vs ${sheet.teams.home.name}).`);
                     }
 
                     let battersUpdated = 0;
@@ -1419,9 +1415,8 @@
                         const teamSheet = sheet.teams[side];
                         const officialTeamName = side === 'away' ? awayInfo.name : homeInfo.name;
 
-                        // 1. Sumar estadísticas de Bateadores (todos los que tuvieron turno o anotaron/corrieron)
                         (teamSheet.allPlayers || []).forEach(p => {
-                            if (p.isFlex) return; // Pitcher FLEX no batea
+                            if (p.isFlex) return;
                             const st = p.stats || {};
                             const hadActivity = (st.AB || 0) > 0 || (st.R || 0) > 0 || (st.BB || 0) > 0 || (st.SF || 0) > 0 || (st.RBI || 0) > 0;
                             if (!hadActivity) return;
@@ -1442,7 +1437,6 @@
                             battersUpdated++;
                         });
 
-                        // 2. Sumar estadísticas de Lanzadores
                         (teamSheet.pitchers || []).forEach(pit => {
                             if ((pit.outsRecorded || 0) === 0 && (pit.H || 0) === 0 && (pit.BB || 0) === 0 && !pit.decision) return;
 
@@ -1456,7 +1450,6 @@
 
                             player.ip = outsToIp(ipToOuts(player.ip || 0) + (pit.outsRecorded || 0));
                             player.h  = (player.h  || 0) + (pit.H  || 0);
-                            // Usa carreras limpias (ER) si existen, o carreras (R) como respaldo
                             const earnedRuns = pit.ER !== undefined ? pit.ER : (pit.R || 0);
                             player.cl = (player.cl || 0) + earnedRuns;
                             player.bb = (player.bb || 0) + (pit.BB || 0);
@@ -1465,7 +1458,6 @@
                         });
                     });
 
-                    // 3. Actualizar marcador en el calendario si existe el duelo pendiente
                     const awayRuns = sheet.teams.away.runs || 0;
                     const homeRuns = sheet.teams.home.runs || 0;
                     let gameLogMsg = `Marcador registrado: ${awayInfo.name} ${awayRuns} - ${homeRuns} ${homeInfo.name}.`;
@@ -1498,7 +1490,8 @@
                         <p class="font-black text-emerald-300 text-sm">✅ ¡Juego importado y sumado con éxito!</p>
                         <p>• ${gameLogMsg}</p>
                         <p>• Jugadores actualizados: <strong>${battersUpdated} bateadores</strong> y <strong>${pitchersUpdated} lanzadores</strong>.</p>
-                        ${newPlayersCreated.length ? `<p class="text-amber-300">• Nuevos registros creados automáticamente: ${newPlayersCreated.join(', ')}</p>` : ''}
+                        ${newPlayersCreated.length ? `<p class="text-amber-300">• Nuevos registros creados: ${newPlayersCreated.join(', ')}</p>` : ''}
+                        <p class="text-amber-200 pt-1">👉 Ahora haz clic en <strong>"2. Descargar HTML Público"</strong> y súbelo a GitHub para que todos vean los resultados.</p>
                     `;
                     feedbackEl.classList.remove('hidden');
                 } catch (err) {
@@ -1509,6 +1502,37 @@
                 event.target.value = '';
             };
             reader.readAsText(file);
+        }
+
+        // GENERADOR DE HTML ACTUALIZADO PARA SUBIR DIRECTO A GITHUB PAGES
+        function exportUpdatedHTML() {
+            const cleanPlayers = players.map(p => {
+                const copy = { ...p };
+                delete copy.avg; delete copy.obp; delete copy.slg; delete copy.ops;
+                return copy;
+            });
+
+            let fullHTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            fullHTML = fullHTML.replace(
+                /let teamNames = \{[\s\S]*?\};/,
+                `let teamNames = ${JSON.stringify(teamNames)};`
+            );
+            fullHTML = fullHTML.replace(
+                /const defaultPlayers = \[[\s\S]*?\];/,
+                `const defaultPlayers = ${JSON.stringify(cleanPlayers, null, 4)};`
+            );
+            fullHTML = fullHTML.replace(
+                /const defaultGames = \[[\s\S]*?\];/,
+                `const defaultGames = ${JSON.stringify(games, null, 4)};`
+            );
+
+            const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
         }
 
         function finishGame(id) {
