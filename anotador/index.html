@@ -60,12 +60,12 @@
         </div>
         <div>
           <label class="block text-xs text-slate-400 mb-1">Equipo Home Club</label>
-          <input id="cfg-home-name" type="text" value="FaCES" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm font-semibold focus:outline-none focus:border-amber-400" />
+          <input id="cfg-home-name" type="text" value="Humanidades" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm font-semibold focus:outline-none focus:border-amber-400" />
         </div>
       </div>
 
       <p class="text-xs text-slate-400 bg-slate-800/60 p-2.5 rounded-lg border border-slate-700/60">
-        📌 <strong>Sóftbol Modificado:</strong> 7 Innings • Conteo <strong>0-0</strong> • Foul con 2 strikes = Out • Boleto Intencional (IBB) • Out por despegar antes • Sin toque • Número de camisa (#) • Pitcheos Totales (PT, Bolas y Strikes).
+        📌 <strong>Sóftbol Modificado:</strong> 7 Innings • Conteo <strong>0-0</strong> • Foul con 2 strikes = Out • Hit + Error (1B+E) • Avance múltiple en hits • Pisa y corre en cualquier base • Pitcheos Totales (PT, B, S).
       </p>
     </div>
 
@@ -220,7 +220,12 @@
 
         <!-- JUGADAS EN BASES -->
         <div class="bg-slate-800/60 p-2.5 rounded-xl border border-slate-700/70 space-y-2">
-          <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Jugadas con Corredores en Base</p>
+          <div class="flex justify-between items-center">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-sky-400">Jugadas con Corredores en Base</p>
+            <button onclick="openCustomBasesModal()" class="text-[10px] bg-slate-700 hover:bg-slate-600 text-amber-300 px-2 py-0.5 rounded font-semibold">
+              Mover Bases
+            </button>
+          </div>
           <div class="grid grid-cols-2 gap-1.5">
             <button onclick="recordBaseEvent('WP')" class="bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold text-xs py-2 px-2 rounded-lg border border-slate-700">
               Wild Pitch (WP)
@@ -246,7 +251,7 @@
 
       <!-- DERECHA: BATEADOR, ZONA Y BOTONERA OFENSIVA -->
       <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-3">
-        <!-- BATEADOR Y PITCHER CON CONTROL MANUAL DE TURNO -->
+        <!-- BATEADOR Y PITCHER -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-800/70 p-2.5 rounded-lg border border-slate-700/70">
           <div class="space-y-1">
             <div class="flex flex-wrap items-center gap-1.5">
@@ -303,22 +308,23 @@
           <div class="grid grid-cols-5 sm:grid-cols-10 gap-1" id="zone-selector-grid"></div>
         </div>
 
-        <!-- 3. RESULTADO DEL BATAZO -->
+        <!-- 3. RESULTADO DEL BATAZO (CON HIT + ERROR Y AVANCE DE CORREDORES) -->
         <div>
           <p class="text-[11px] text-slate-400 mb-1 font-semibold uppercase tracking-wider">3. Resultado del Batazo (+1 Pitcheo)</p>
           <div class="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
-            <button onclick="recordAtBat('1B')" class="bg-emerald-600 hover:bg-emerald-500 font-bold py-2.5 rounded-xl text-xs sm:text-sm">1B (Hit)</button>
-            <button onclick="recordAtBat('2B')" class="bg-emerald-600 hover:bg-emerald-500 font-bold py-2.5 rounded-xl text-xs sm:text-sm">2B (Doble)</button>
+            <button onclick="handlePlayWithRunners('1B')" class="bg-emerald-600 hover:bg-emerald-500 font-bold py-2.5 rounded-xl text-xs sm:text-sm">1B (Hit)</button>
+            <button onclick="handlePlayWithRunners('2B')" class="bg-emerald-600 hover:bg-emerald-500 font-bold py-2.5 rounded-xl text-xs sm:text-sm">2B (Doble)</button>
             <button onclick="recordAtBat('3B')" class="bg-emerald-600 hover:bg-emerald-500 font-bold py-2.5 rounded-xl text-xs sm:text-sm">3B (Triple)</button>
             <button onclick="recordAtBat('HR')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs sm:text-sm">HR (Jonrón)</button>
 
+            <button onclick="handlePlayWithRunners('1B_E')" class="bg-teal-600 hover:bg-teal-500 font-bold py-2 rounded-xl text-xs" title="Conecta Hit y avanza(n) por Error defensivo">1B + Error (Hit y E)</button>
+            <button onclick="handlePlayWithRunners('E')" class="bg-indigo-600 hover:bg-indigo-500 font-bold py-2 rounded-xl text-xs">Error Def. (E)</button>
+            <button onclick="handlePlayWithRunners('FO')" class="bg-rose-700 hover:bg-rose-600 font-bold py-2 rounded-xl text-xs" title="Elevado Out (Permite Pisa y Corre en cualquier base)">Elevado Out / Pisa y Corre</button>
             <button onclick="recordAtBat('GO')" class="bg-rose-700 hover:bg-rose-600 font-bold py-2 rounded-xl text-xs">Roletazo Out</button>
-            <button onclick="recordAtBat('FO')" class="bg-rose-700 hover:bg-rose-600 font-bold py-2 rounded-xl text-xs">Elevado Out</button>
+
             <button onclick="recordAtBat('DP')" class="bg-rose-800 hover:bg-rose-700 font-bold py-2 rounded-xl text-xs">Doble Play</button>
             <button onclick="recordAtBat('FC')" class="bg-amber-700 hover:bg-amber-600 font-bold py-2 rounded-xl text-xs">Bola Ocupada (FC)</button>
-
-            <button onclick="recordAtBat('SF')" class="bg-teal-600 hover:bg-teal-500 font-bold py-2 rounded-xl text-xs col-span-2">Fly Sacrificio (SF)</button>
-            <button onclick="recordAtBat('E')" class="bg-indigo-600 hover:bg-indigo-500 font-bold py-2 rounded-xl text-xs">Error Def. (E)</button>
+            <button onclick="recordAtBat('SF')" class="bg-emerald-800 hover:bg-emerald-700 font-bold py-2 rounded-xl text-xs">Fly Sac. (SF 3B)</button>
             <button onclick="recordDeadBall('CI')" class="bg-indigo-800 hover:bg-indigo-700 font-bold py-2 rounded-xl text-xs">Interf. Catcher (CI)</button>
           </div>
         </div>
@@ -420,6 +426,24 @@
       </div>
     </div>
   </main>
+
+  <!-- MODAL ASISTENTE DE AVANCE DE CORREDORES (HIT MULTI-BASE, 1B+ERROR, PISA Y CORRE) -->
+  <div id="play-advance-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+        <div>
+          <h3 id="play-advance-title" class="font-bold text-sm text-amber-400">Destino de Corredores</h3>
+          <p id="play-advance-subtitle" class="text-[11px] text-slate-400">Confirma hasta qué base avanzó cada corredor en la jugada.</p>
+        </div>
+        <button onclick="closePlayAdvanceModal()" class="text-slate-400 hover:text-white font-bold">✕</button>
+      </div>
+      <div id="play-advance-body" class="space-y-3 text-xs"></div>
+      <div class="flex gap-2 pt-2 border-t border-slate-800">
+        <button onclick="closePlayAdvanceModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-300 py-2.5 rounded-xl font-semibold text-xs">Cancelar</button>
+        <button onclick="confirmPlayAdvance()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl font-bold text-xs shadow">Confirmar Jugada</button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL EDICIÓN RÁPIDA DE CAMISA, NOMBRES Y LINEUP EN VIVO -->
   <div id="edit-roster-modal" class="hidden fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
@@ -527,12 +551,13 @@
       { num: 10, pos: 'SF', label: '10 (SF)' }
     ];
 
-    const STORAGE_KEY = 'liga_softbol_ciencias_game_state_v8';
+    const STORAGE_KEY = 'liga_softbol_ciencias_game_state_v9';
     let gameState = null;
     let historyStack = [];
     let selectedZone = 6;
     let activeBoxTab = 'bat';
     let editingRosterSide = 'away';
+    let pendingPlayType = null;
 
     function initSetupInputs() {
       document.getElementById('cfg-date').valueAsDate = new Date();
@@ -726,9 +751,6 @@
           regulationInnings: 7,
           initialCount: '0-0',
           foulTwoStrikesOut: true,
-          buntAllowed: false,
-          hitByPitchAllowed: false,
-          leadOffAllowed: false,
           status: 'en_curso'
         },
         teams: { away: awayTeam, home: homeTeam },
@@ -838,7 +860,6 @@
       resetCount();
     }
 
-    // AJUSTE MANUAL DE TURNO AL BATE (PARA CORREGIR ORDEN AL INSTANTE)
     function shiftBatterOrder(delta) {
       pushHistory();
       const side = getBattingSide();
@@ -853,6 +874,315 @@
     function addLog(text) {
       const prefix = `${gameState.live.half === 'top' ? '▲' : '▼'}${gameState.live.inning}`;
       gameState.playByPlay.unshift(`[${prefix}] ${text}`);
+    }
+
+    // =========================================================================
+    // ASISTENTE DE AVANCE DE CORREDORES (1B, 2B, 1B+ERROR, ERROR, PISA Y CORRE)
+    // =========================================================================
+    function handlePlayWithRunners(playType) {
+      const b = gameState.live.bases;
+      const hasRunners = Boolean(b[0] || b[1] || b[2]);
+
+      // Si no hay corredores en base y es un hit limpio o elevado simple, ejecutar directo sin abrir modal
+      if (!hasRunners && (playType === '1B' || playType === '2B' || playType === 'FO')) {
+        recordAtBat(playType);
+        return;
+      }
+
+      // Si es Elevado Out con 2 outs, no puede haber pisa y corre
+      if (playType === 'FO' && gameState.live.outs >= 2) {
+        recordAtBat('FO');
+        return;
+      }
+
+      pendingPlayType = playType;
+      const batter = getCurrentBatter();
+      const zObj = ZONES.find(z => z.num === selectedZone);
+      const body = document.getElementById('play-advance-body');
+      body.innerHTML = '';
+
+      const titles = {
+        '1B': `Sencillo (1B) al ${zObj.num} (${zObj.pos}) — Avance de Corredores`,
+        '2B': `Doble (2B) al ${zObj.num} (${zObj.pos}) — Avance de Corredores`,
+        '1B_E': `Hit + Error (1B + E-${zObj.num}) — Destino de Jugadores`,
+        'E': `Error Defensivo (E-${zObj.num}) — Destino de Jugadores`,
+        'FO': `Elevado Out al ${zObj.num} (${zObj.pos}) — Pisa y Corre`
+      };
+      document.getElementById('play-advance-title').textContent = titles[playType];
+
+      // 1. Si es 1B+E o Error, permitir elegir hasta dónde llegó el bateador-corredor
+      if (playType === '1B_E' || playType === 'E') {
+        body.innerHTML += `
+          <div class="bg-amber-950/30 border border-amber-700/50 p-2.5 rounded-xl flex items-center justify-between gap-2">
+            <span class="font-bold text-amber-300">Bateador: ${formatPlayerTag(batter)}</span>
+            <select id="adv-batter-dest" class="bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white">
+              <option value="0" selected>Llega a 1B</option>
+              <option value="1">Avanza hasta 2B (por E)</option>
+              <option value="2">Avanza hasta 3B (por E)</option>
+              <option value="3">Anota Carrera (por E)</option>
+            </select>
+          </div>
+        `;
+      }
+
+      // 2. Opciones para cada corredor actualmente en base (de 3B hacia 1B)
+      if (b[2]) {
+        const default3B = (playType === 'FO') ? '2' : '3'; // En FO por defecto se queda en 3B salvo pisa y corre
+        body.innerHTML += `
+          <div class="bg-slate-800/80 border border-slate-700 p-2.5 rounded-xl flex items-center justify-between gap-2">
+            <span class="font-semibold text-white">En 3B: ${b[2].name}</span>
+            <select id="adv-runner-2" class="bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-bold text-emerald-400">
+              <option value="2" ${default3B === '2' ? 'selected' : ''}>Se queda en 3B</option>
+              <option value="3" ${default3B === '3' ? 'selected' : ''}>Anota Carrera (+1 C)</option>
+            </select>
+          </div>
+        `;
+      }
+
+      if (b[1]) {
+        let default2B = '2';
+        if (playType === '1B' || playType === '1B_E' || playType === 'E') default2B = '2'; // Por defecto a 3B, seleccionable a Home
+        if (playType === '2B') default2B = '3'; // En doble por defecto anota
+        if (playType === 'FO') default2B = '1'; // En elevado por defecto se queda en 2B
+        body.innerHTML += `
+          <div class="bg-slate-800/80 border border-slate-700 p-2.5 rounded-xl flex items-center justify-between gap-2">
+            <span class="font-semibold text-white">En 2B: ${b[1].name}</span>
+            <select id="adv-runner-1" class="bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-bold text-sky-400">
+              <option value="1" ${default2B === '1' ? 'selected' : ''}>Se queda en 2B</option>
+              <option value="2" ${default2B === '2' ? 'selected' : ''}>Avanza a 3B</option>
+              <option value="3" ${default2B === '3' ? 'selected' : ''}>Anota Carrera (+1 C)</option>
+            </select>
+          </div>
+        `;
+      }
+
+      if (b[0]) {
+        let default1B = '1'; // Por defecto a 2B
+        if (playType === '2B') default1B = '2'; // En doble por defecto a 3B
+        if (playType === 'FO') default1B = '0'; // En elevado por defecto se queda en 1B
+        body.innerHTML += `
+          <div class="bg-slate-800/80 border border-slate-700 p-2.5 rounded-xl flex items-center justify-between gap-2">
+            <span class="font-semibold text-white">En 1B: ${b[0].name}</span>
+            <select id="adv-runner-0" class="bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-bold text-amber-400">
+              <option value="0" ${default1B === '0' ? 'selected' : ''}>Se queda en 1B</option>
+              <option value="1" ${default1B === '1' ? 'selected' : ''}>Avanza a 2B</option>
+              <option value="2" ${default1B === '2' ? 'selected' : ''}>Avanza hasta 3B</option>
+              <option value="3" ${default1B === '3' ? 'selected' : ''}>Anota Carrera (+1 C)</option>
+            </select>
+          </div>
+        `;
+      }
+
+      document.getElementById('play-advance-modal').classList.remove('hidden');
+    }
+
+    function closePlayAdvanceModal() {
+      document.getElementById('play-advance-modal').classList.add('hidden');
+      pendingPlayType = null;
+    }
+
+    function confirmPlayAdvance() {
+      const playType = pendingPlayType;
+      if (!playType) return;
+
+      const dest3B = document.getElementById('adv-runner-2') ? parseInt(document.getElementById('adv-runner-2').value, 10) : null;
+      const dest2B = document.getElementById('adv-runner-1') ? parseInt(document.getElementById('adv-runner-1').value, 10) : null;
+      const dest1B = document.getElementById('adv-runner-0') ? parseInt(document.getElementById('adv-runner-0').value, 10) : null;
+      const destBat = document.getElementById('adv-batter-dest') ? parseInt(document.getElementById('adv-batter-dest').value, 10) : (playType === '2B' ? 1 : 0);
+
+      closePlayAdvanceModal();
+      pushHistory();
+
+      const batSide = getBattingSide();
+      const fldSide = getFieldingSide();
+      const batter = getCurrentBatter();
+      const pitcher = getCurrentPitcher();
+      const b = gameState.live.bases;
+      const zObj = ZONES.find(z => z.num === selectedZone);
+      const zoneText = `al ${zObj.num} (${zObj.pos})`;
+
+      pitcher.pitchesTotal += 1;
+      pitcher.pitchesStrikes += 1;
+
+      const oldRunners = [b[0], b[1], b[2]];
+      const newBases = [null, null, null];
+      let runsScored = 0;
+      const isErrorPlay = (playType === '1B_E' || playType === 'E');
+
+      // Procesar corredores de más adelantado a más atrasado
+      if (oldRunners[2]) {
+        if (dest3B === 3) { scoreRunner(oldRunners[2], playType === 'E'); runsScored++; }
+        else newBases[dest3B] = oldRunners[2];
+      }
+      if (oldRunners[1]) {
+        if (dest2B === 3) { scoreRunner(oldRunners[1], isErrorPlay); runsScored++; }
+        else newBases[dest2B] = oldRunners[1];
+      }
+      if (oldRunners[0]) {
+        if (dest1B === 3) { scoreRunner(oldRunners[0], isErrorPlay); runsScored++; }
+        else newBases[dest1B] = oldRunners[0];
+      }
+
+      if (playType === '1B' || playType === '2B') {
+        batter.stats.AB += 1;
+        batter.stats.H += 1;
+        if (playType === '2B') batter.stats['2B'] += 1;
+        gameState.teams[batSide].hits += 1;
+        pitcher.H += 1;
+
+        newBases[destBat] = { id: batter.id, name: formatPlayerTag(batter) };
+        batter.stats.RBI += runsScored;
+        gameState.live.bases = newBases;
+
+        addLog(`${formatPlayerTag(batter)} conecta ${playType} ${zoneText}${runsScored > 0 ? ` (+${runsScored} CI)` : ''}.`);
+        nextBatter();
+
+      } else if (playType === '1B_E') {
+        // Hit + Error: suma 1 Hit al bateador y 1 Error al fildeador
+        batter.stats.AB += 1;
+        batter.stats.H += 1;
+        gameState.teams[batSide].hits += 1;
+        pitcher.H += 1;
+
+        gameState.teams[fldSide].errors += 1;
+        gameState.live.inningHadError = true;
+        creditDefenseStat(selectedZone, 'E');
+
+        if (destBat === 3) {
+          scoreRunner({ id: batter.id, name: formatPlayerTag(batter) }, true);
+          runsScored++;
+        } else {
+          newBases[destBat] = { id: batter.id, name: formatPlayerTag(batter) };
+        }
+        gameState.live.bases = newBases;
+        addLog(`${formatPlayerTag(batter)} conecta 1B ${zoneText} y avanza(n) por Error (E-${zObj.num})${runsScored > 0 ? ` (+${runsScored} C)` : ''}.`);
+        nextBatter();
+
+      } else if (playType === 'E') {
+        batter.stats.AB += 1;
+        gameState.teams[fldSide].errors += 1;
+        gameState.live.inningHadError = true;
+        creditDefenseStat(selectedZone, 'E');
+
+        if (destBat === 3) {
+          scoreRunner({ id: batter.id, name: formatPlayerTag(batter) }, true);
+          runsScored++;
+        } else {
+          newBases[destBat] = { id: batter.id, name: formatPlayerTag(batter) };
+        }
+        gameState.live.bases = newBases;
+        addLog(`${formatPlayerTag(batter)} se embasa por Error ${zoneText}${runsScored > 0 ? ` (+${runsScored} C)` : ''}.`);
+        nextBatter();
+
+      } else if (playType === 'FO') {
+        creditDefenseStat(selectedZone, 'PO');
+        gameState.live.bases = newBases;
+
+        // Si anotó corredor desde 3B en pisa y corre, cuenta como Fly de Sacrificio (SF)
+        if (oldRunners[2] && dest3B === 3) {
+          batter.stats.SF += 1;
+          batter.stats.RBI += runsScored;
+          addLog(`${formatPlayerTag(batter)} batea Fly de Sacrificio (SF) ${zoneText} (+${runsScored} CI).`);
+        } else {
+          batter.stats.AB += 1;
+          const tagUpMoved = (oldRunners[0] && dest1B > 0) || (oldRunners[1] && dest2B > 1);
+          addLog(`${formatPlayerTag(batter)} falla con elevado ${zoneText}${tagUpMoved ? ' (con pisa y corre)' : ''}.`);
+        }
+        recordOut();
+        nextBatter();
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    // =========================================================================
+    // MOVER BASES MANUALMENTE
+    // =========================================================================
+    function openCustomBasesModal() {
+      const b = gameState.live.bases;
+      if (!b[0] && !b[1] && !b[2]) {
+        alert('No hay corredores en base.');
+        return;
+      }
+      pendingPlayType = 'CUSTOM_MOVE';
+      document.getElementById('play-advance-title').textContent = 'Mover Corredores en Base';
+      document.getElementById('play-advance-subtitle').textContent = 'Selecciona la nueva ubicación de cada corredor.';
+      const body = document.getElementById('play-advance-body');
+      body.innerHTML = '';
+
+      if (b[2]) {
+        body.innerHTML += `
+          <div class="bg-slate-800/80 border border-slate-700 p-2.5 rounded-xl flex items-center justify-between gap-2">
+            <span class="font-semibold text-white">En 3B: ${b[2].name}</span>
+            <select id="adv-runner-2" class="bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-bold text-emerald-400">
+              <option value="2" selected>Mantener en 3B</option>
+              <option value="3">Anotar Carrera (+1 C)</option>
+            </select>
+          </div>
+        `;
+      }
+      if (b[1]) {
+        body.innerHTML += `
+          <div class="bg-slate-800/80 border border-slate-700 p-2.5 rounded-xl flex items-center justify-between gap-2">
+            <span class="font-semibold text-white">En 2B: ${b[1].name}</span>
+            <select id="adv-runner-1" class="bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-bold text-sky-400">
+              <option value="1" selected>Mantener en 2B</option>
+              <option value="2">Mover a 3B</option>
+              <option value="3">Anotar Carrera (+1 C)</option>
+            </select>
+          </div>
+        `;
+      }
+      if (b[0]) {
+        body.innerHTML += `
+          <div class="bg-slate-800/80 border border-slate-700 p-2.5 rounded-xl flex items-center justify-between gap-2">
+            <span class="font-semibold text-white">En 1B: ${b[0].name}</span>
+            <select id="adv-runner-0" class="bg-slate-900 border border-slate-600 rounded-lg px-2.5 py-1.5 text-xs font-bold text-amber-400">
+              <option value="0" selected>Mantener en 1B</option>
+              <option value="1">Mover a 2B</option>
+              <option value="2">Mover a 3B</option>
+              <option value="3">Anotar Carrera (+1 C)</option>
+            </select>
+          </div>
+        `;
+      }
+
+      // Reutilizar botón de confirmación
+      document.querySelector('#play-advance-modal button[onclick="confirmPlayAdvance()"]').onclick = confirmCustomBasesMove;
+      document.getElementById('play-advance-modal').classList.remove('hidden');
+    }
+
+    function confirmCustomBasesMove() {
+      const dest3B = document.getElementById('adv-runner-2') ? parseInt(document.getElementById('adv-runner-2').value, 10) : null;
+      const dest2B = document.getElementById('adv-runner-1') ? parseInt(document.getElementById('adv-runner-1').value, 10) : null;
+      const dest1B = document.getElementById('adv-runner-0') ? parseInt(document.getElementById('adv-runner-0').value, 10) : null;
+
+      // Restaurar handler original
+      document.querySelector('#play-advance-modal button[onclick="confirmCustomBasesMove()"]').onclick = confirmPlayAdvance;
+      closePlayAdvanceModal();
+      pushHistory();
+
+      const b = gameState.live.bases;
+      const oldRunners = [b[0], b[1], b[2]];
+      const newBases = [null, null, null];
+
+      if (oldRunners[2]) {
+        if (dest3B === 3) { scoreRunner(oldRunners[2]); addLog(`${oldRunners[2].name} anota carrera.`); }
+        else newBases[dest3B] = oldRunners[2];
+      }
+      if (oldRunners[1]) {
+        if (dest2B === 3) { scoreRunner(oldRunners[1]); addLog(`${oldRunners[1].name} anota carrera.`); }
+        else newBases[dest2B] = oldRunners[1];
+      }
+      if (oldRunners[0]) {
+        if (dest1B === 3) { scoreRunner(oldRunners[0]); addLog(`${oldRunners[0].name} anota carrera.`); }
+        else newBases[dest1B] = oldRunners[0];
+      }
+
+      gameState.live.bases = newBases;
+      saveState();
+      renderAll();
     }
 
     // EDICIÓN RÁPIDA DE NOMBRE Y CAMISA EN VIVO
@@ -1264,10 +1594,10 @@
       renderAll();
     }
 
+    // BATAZOS DIRECTOS (SIN CORREDORES O AUTOMATICOS COMO 3B, HR, GO, DP, FC, SF)
     function recordAtBat(result) {
       pushHistory();
       const batSide = getBattingSide();
-      const fldSide = getFieldingSide();
       const batter = getCurrentBatter();
       const pitcher = getCurrentPitcher();
       const b = gameState.live.bases;
@@ -1285,15 +1615,9 @@
         pitcher.H += 1;
 
         if (result === '1B') {
-          if (b[2]) { scoreRunner(b[2]); runsThisPlay++; b[2] = null; }
-          if (b[1]) { b[2] = b[1]; b[1] = null; }
-          if (b[0]) { b[1] = b[0]; }
           b[0] = { id: batter.id, name: formatPlayerTag(batter) };
         } else if (result === '2B') {
           batter.stats['2B'] += 1;
-          if (b[2]) { scoreRunner(b[2]); runsThisPlay++; b[2] = null; }
-          if (b[1]) { scoreRunner(b[1]); runsThisPlay++; b[1] = null; }
-          if (b[0]) { b[2] = b[0]; b[0] = null; }
           b[1] = { id: batter.id, name: formatPlayerTag(batter) };
         } else if (result === '3B') {
           batter.stats['3B'] += 1;
@@ -1350,21 +1674,6 @@
           addLog(`${formatPlayerTag(batter)} llega a 1B en jugada de selección.`);
         }
         recordOut();
-        nextBatter();
-
-      } else if (result === 'E') {
-        batter.stats.AB += 1;
-        gameState.teams[fldSide].errors += 1;
-        gameState.live.inningHadError = true;
-        creditDefenseStat(selectedZone, 'E');
-        const defender = getDefenderByZone(selectedZone);
-
-        if (b[2]) { scoreRunner(b[2], true); b[2] = null; }
-        if (b[1]) { b[2] = b[1]; b[1] = null; }
-        if (b[0]) { b[1] = b[0]; }
-        b[0] = { id: batter.id, name: formatPlayerTag(batter) };
-
-        addLog(`${formatPlayerTag(batter)} se embasa por Error ${zoneText} (${defender ? formatPlayerTag(defender) : zObj.pos}).`);
         nextBatter();
 
       } else if (result === 'GO') {
@@ -1470,6 +1779,7 @@
       renderAll();
     }
 
+    // SUSTITUCIONES Y REINGRESO OFICIAL (RE)
     function openSubstitutionModal(side) {
       const team = gameState.teams[side];
       document.getElementById('sub-modal-title').textContent = `Sustituciones y Reingreso — ${team.name}`;
