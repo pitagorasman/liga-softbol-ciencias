@@ -29,10 +29,13 @@
                 <img src="Vintage Denim Apparel Logo (1).png" alt="Logo Softbol Ciencias UCV" class="h-20 w-20 object-contain rounded-full bg-white p-1 border-2 border-orange-500 shadow-md">
                 <div>
                     <h1 class="text-xl md:text-2xl font-black tracking-wide text-white uppercase">I Liga Interestudiantil de Softbol</h1>
-                    <p class="text-sm text-orange-400 font-bold">Facultad de Ciencias - UCV • 6 Equipos • 5 Jornadas Oficiales</p>
+                    <p class="text-sm text-orange-400 font-bold">Facultad de Ciencias - UCV • 5 Equipos • 5 Jornadas Oficiales</p>
                 </div>
             </div>
-            <div class="flex gap-2 no-capture relative z-10">
+            <div class="flex flex-wrap gap-2 no-capture relative z-10">
+                <a href="anotador/" class="bg-[#f77f00] hover:bg-orange-600 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center gap-2 transition-all shadow-md">
+                    <i class="fa-solid fa-tablet-screen-button"></i> Abrir App Anotador
+                </a>
                 <button onclick="exportToJSON()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs flex items-center gap-2 transition-all shadow-md">
                     <i class="fa-solid fa-file-export"></i> Respaldar Backup
                 </button>
@@ -231,9 +234,31 @@
             </div>
 
             <div id="admin-controls" class="hidden space-y-6">
+                <!-- NUEVA TARJETA: SUBIR JSON DE JUEGO DESDE LA APP DE ANOTACIÓN -->
+                <div class="bg-gradient-to-r from-[#003049] to-[#00486e] text-white p-6 rounded-3xl shadow-xl border-2 border-[#f77f00]">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <span class="bg-[#f77f00] text-white text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full tracking-wider">Integración Automática</span>
+                            <h3 class="text-lg font-black mt-1 flex items-center gap-2">
+                                <i class="fa-solid fa-file-import text-amber-400"></i> Subir Juego Oficial desde App Anotador (.json)
+                            </h3>
+                            <p class="text-xs text-slate-200 mt-1">
+                                Carga el archivo <code>.json</code> exportado al finalizar un partido para sumar automáticamente los numeritos de bateo y pitcheo de cada jugador y actualizar el marcador.
+                            </p>
+                        </div>
+                        <div class="w-full md:w-auto">
+                            <label class="cursor-pointer bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-black py-3 px-5 rounded-2xl text-xs flex items-center justify-center gap-2 shadow-lg transition">
+                                <i class="fa-solid fa-upload"></i> Seleccionar JSON del Juego
+                                <input type="file" id="importGameSheetInput" accept=".json" onchange="importMatchSheetJSON(event)" class="hidden">
+                            </label>
+                        </div>
+                    </div>
+                    <div id="matchImportFeedback" class="hidden mt-4 bg-black/30 border border-white/15 rounded-2xl p-4 text-xs space-y-1"></div>
+                </div>
+
                 <div class="bg-white p-6 rounded-3xl card-shadow border border-slate-100">
                     <h3 class="text-lg font-black text-[#003049] mb-4 pb-2 border-b border-slate-200 flex items-center gap-2">
-                        <i class="fa-solid fa-shuffle text-[#f77f00]"></i> Nombres Oficiales de los 6 Equipos
+                        <i class="fa-solid fa-shuffle text-[#f77f00]"></i> Nombres Oficiales de los Equipos
                     </h3>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4" id="renameTeamsContainer"></div>
                     <button onclick="saveTeamNames()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-xl shadow-md transition-all">
@@ -246,10 +271,11 @@
                         <h3 class="text-lg font-bold text-[#003049] mb-4 pb-2 border-b border-slate-200 flex items-center gap-2">
                             <i class="fa-solid fa-user-plus text-orange-500"></i> Registrar Jugador en Roster
                         </h3>
+                        <p class="text-[11px] text-slate-400 mb-3">Puedes registrar el mismo nombre como Bateador y como Lanzador sin necesidad de colocar <code>(P)</code>.</p>
                         <div class="space-y-4">
                             <div>
                                 <label class="block text-xs font-bold text-slate-600 mb-1">Nombre y Apellido</label>
-                                <input type="text" id="adminNewPlayerName" placeholder="Ej: José Altuve" class="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl font-semibold">
+                                <input type="text" id="adminNewPlayerName" placeholder="Ej: Reinaldo Díaz" class="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl font-semibold">
                             </div>
                             <div class="grid grid-cols-2 gap-4">
                                 <div>
@@ -265,12 +291,13 @@
                                 </div>
                             </div>
                             <button onclick="createNewPlayer()" class="w-full bg-[#f77f00] hover:bg-orange-600 text-white font-bold py-3 rounded-xl shadow-md transition-all">Agregar a Roster</button>
+                            <div id="newPlayerFeedback" class="hidden text-xs font-bold text-center p-2 rounded-xl"></div>
                         </div>
                     </div>
 
                     <div class="bg-white p-6 rounded-3xl card-shadow border border-slate-100">
                         <h3 class="text-lg font-bold text-[#003049] mb-4 pb-2 border-b border-slate-200 flex items-center gap-2">
-                            <i class="fa-solid fa-square-plus text-blue-500"></i> Cargar Numeritos de Partido
+                            <i class="fa-solid fa-square-plus text-blue-500"></i> Cargar Numeritos Manualmente
                         </h3>
                         <div class="space-y-4">
                             <div class="grid grid-cols-2 gap-4">
@@ -279,7 +306,7 @@
                                     <select id="adminLoadTeam" onchange="adminUpdatePlayerDropdown()" class="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl font-semibold"></select>
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">Jugador</label>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">Jugador y Rol</label>
                                     <select id="adminLoadPlayer" onchange="adminToggleLoadFields()" class="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl font-semibold"></select>
                                 </div>
                             </div>
@@ -317,11 +344,11 @@
                 <div class="bg-white p-6 rounded-3xl card-shadow border border-slate-100 flex flex-col justify-between">
                     <div>
                         <h3 class="text-lg font-bold text-[#003049] mb-4 pb-2 border-b border-slate-200 flex items-center gap-2">
-                            <i class="fa-solid fa-database text-blue-600"></i> Opciones de Backup e Importación
+                            <i class="fa-solid fa-database text-blue-600"></i> Opciones de Backup Completo e Importación
                         </h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">Importar Archivo JSON</label>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">Restaurar Backup Completo (.json)</label>
                                 <input type="file" id="importFileInput" onchange="importFromJSON(event)" class="text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100 cursor-pointer">
                             </div>
                             <button onclick="resetWholeLeague()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded-xl transition text-sm self-end h-[38px] shadow">
@@ -489,6 +516,24 @@
         let games = [];
         let leagueStandings = [];
         let isAdminLoggedIn = false;
+
+        // Normalización inteligente de nombres para emparejar jugadores (elimina tildes, mayúsculas y sufijos "(P)" o " P")
+        function normalizePlayerKey(rawName) {
+            return (rawName || '')
+                .toLowerCase()
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                .replace(/\s*\(p\)\s*$/i, '')
+                .replace(/\s+p$/i, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function normalizeTeamKey(rawTeam) {
+            return (rawTeam || '')
+                .toLowerCase()
+                .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                .trim();
+        }
 
         function ipToOuts(ipVal) {
             const val = Math.max(0, parseFloat(ipVal) || 0);
@@ -669,19 +714,25 @@
             adminUpdatePlayerDropdown();
         }
 
+        // Ahora guarda índice real en `players` para distinguir Bateador vs Lanzador con exactamente el mismo nombre
         function adminUpdatePlayerDropdown() {
             const team = document.getElementById('adminLoadTeam').value;
             const playerSelect = document.getElementById('adminLoadPlayer');
             if (!playerSelect) return;
-            const teamPlayers = players.filter(p => p.team === team);
-            playerSelect.innerHTML = teamPlayers.length ? teamPlayers.map(p => `<option value="${p.name}">${p.name} (${p.type})</option>`).join('') : `<option value="">Sin jugadores</option>`;
+
+            const indexedPlayers = players
+                .map((p, idx) => ({ p, idx }))
+                .filter(item => item.p.team === team);
+
+            playerSelect.innerHTML = indexedPlayers.length
+                ? indexedPlayers.map(item => `<option value="${item.idx}">${item.p.name} — [${item.p.type}]</option>`).join('')
+                : `<option value="">Sin jugadores</option>`;
             adminToggleLoadFields();
         }
 
         function adminToggleLoadFields() {
-            const team = document.getElementById('adminLoadTeam').value;
-            const name = document.getElementById('adminLoadPlayer').value;
-            const player = players.find(p => p.team === team && p.name === name);
+            const idxStr = document.getElementById('adminLoadPlayer').value;
+            const player = idxStr !== '' ? players[parseInt(idxStr, 10)] : null;
             const isPitcher = player && player.type === 'Lanzador';
             document.getElementById('adminFieldsBateador').classList.toggle('hidden', isPitcher);
             document.getElementById('adminFieldsLanzador').classList.toggle('hidden', !isPitcher);
@@ -778,7 +829,7 @@
 
                     <div class="relative z-10 grid grid-cols-1 lg:grid-cols-7 items-center gap-6 max-w-5xl mx-auto">
                         
-                        <!-- SEMIFINAL 1 (IZQUIERDA: 1° DERECHO vs 4° CIENCIAS) -->
+                        <!-- SEMIFINAL 1 -->
                         <div class="lg:col-span-3 flex items-center">
                             <div class="flex-1 space-y-3">
                                 <div class="text-[10px] font-bold text-orange-400 uppercase tracking-wider mb-1 flex justify-between px-1">
@@ -825,7 +876,7 @@
                             </div>
                         </div>
 
-                        <!-- SEMIFINAL 2 (DERECHA: 2° FACES vs 3° HUMANIDADES) -->
+                        <!-- SEMIFINAL 2 -->
                         <div class="lg:col-span-3 flex items-center">
                             <div class="hidden lg:block w-3 h-0.5 bg-white/40"></div>
                             <div class="hidden lg:flex flex-col items-center justify-center w-8 h-32 mr-2">
@@ -878,7 +929,6 @@
                             </div>
 
                             <div class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-8">
-                                <!-- Finalista 1 -->
                                 <div class="flex items-center gap-3 sm:gap-4 ${f1Win ? 'scale-105' : ''}">
                                     ${getBadge(finalist1Idx, "w-14 h-14 sm:w-16 sm:h-16")}
                                     <div class="text-left">
@@ -888,12 +938,10 @@
                                     ${finDone ? `<span class="text-2xl sm:text-3xl font-black px-3 py-1 rounded-xl bg-black/40 border border-white/15 ${f1Win ? 'text-emerald-400' : 'text-slate-300'}">${finalGame.scoreHome}</span>` : ''}
                                 </div>
 
-                                <!-- VS -->
                                 <div class="px-4 py-1.5 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 text-white font-black text-sm sm:text-lg tracking-widest shadow-lg">
                                     VS
                                 </div>
 
-                                <!-- Finalista 2 -->
                                 <div class="flex items-center gap-3 sm:gap-4 ${f2Win ? 'scale-105' : ''}">
                                     ${finDone ? `<span class="text-2xl sm:text-3xl font-black px-3 py-1 rounded-xl bg-black/40 border border-white/15 ${f2Win ? 'text-emerald-400' : 'text-slate-300'}">${finalGame.scoreVisitor}</span>` : ''}
                                     <div class="text-right">
@@ -1086,7 +1134,8 @@
                 totCI += (p.ci || 0); totBB += (p.bb || 0); totK += (p.k || 0); totSF += (p.sf || 0);
             });
 
-            const totSingles = Math.max(0, totH - (tot2B + tot3B + totHR));
+            const totSingles = Math.max(0, totH - (tot2B + tot3B + hrSumSafe(totHR)));
+            function hrSumSafe(v) { return v || 0; }
             const teamAVG = calculateAVG(totH, totVB);
             const teamOBP = calculateOBP(totH, totBB, totVB, totSF);
             const teamSLG = calculateSLG(totSingles, tot2B, tot3B, totHR, totVB);
@@ -1232,24 +1281,48 @@
             }
         }
 
+        // PERMITE MISMO NOMBRE COMO BATEADOR Y COMO LANZADOR (VALIDA POR NOMBRE + EQUIPO + ROL)
         function createNewPlayer() {
             const name = document.getElementById('adminNewPlayerName').value.trim();
             const team = document.getElementById('adminNewPlayerTeam').value;
             const role = document.getElementById('adminNewPlayerRole').value;
-            if (!name || players.find(p => p.name.toLowerCase() === name.toLowerCase() && p.team === team)) return;
+            const fb = document.getElementById('newPlayerFeedback');
+
+            if (!name) return;
+
+            const existsSameRole = players.find(p =>
+                normalizePlayerKey(p.name) === normalizePlayerKey(name) &&
+                p.team === team &&
+                p.type === role
+            );
+
+            if (existsSameRole) {
+                fb.className = "text-xs font-bold text-center p-2 rounded-xl bg-amber-100 text-amber-800";
+                fb.innerText = `⚠️ ${name} ya está registrado como ${role} en ${team}.`;
+                fb.classList.remove('hidden');
+                setTimeout(() => fb.classList.add('hidden'), 3000);
+                return;
+            }
+
             const p = { name, team, type: role, vb: 0, h: 0, d2b: 0, d3b: 0, hr: 0, bb: 0, k: 0, sf: 0, ci: 0, ca: 0 };
             if (role === 'Lanzador') Object.assign(p, { jl: 0, jg: 0, jp: 0, js: 0, ip: 0, h: 0, cl: 0, bb: 0, k: 0 });
             players.push(p);
+
             saveData();
             adminUpdatePlayerDropdown();
             renderAll();
             document.getElementById('adminNewPlayerName').value = '';
+
+            fb.className = "text-xs font-bold text-center p-2 rounded-xl bg-emerald-100 text-emerald-800";
+            fb.innerText = `✅ ${name} agregado como ${role} en ${team}.`;
+            fb.classList.remove('hidden');
+            setTimeout(() => fb.classList.add('hidden'), 3000);
         }
 
         function adminApplyStats() {
-            const team = document.getElementById('adminLoadTeam').value;
-            const name = document.getElementById('adminLoadPlayer').value;
-            const player = players.find(p => p.team === team && p.name === name);
+            const idxStr = document.getElementById('adminLoadPlayer').value;
+            if (idxStr === '') return;
+            const player = players[parseInt(idxStr, 10)];
             if (!player) return;
 
             if (player.type === 'Bateador') {
@@ -1277,6 +1350,165 @@
             saveData();
             renderAll();
             document.querySelectorAll('#adminFieldsBateador input, #adminFieldsLanzador input').forEach(inp => inp.value = "0");
+        }
+
+        // =====================================================================
+        // IMPORTACIÓN DE PARTIDO DESDE LA APP DE ANOTACIÓN (.json)
+        // =====================================================================
+        function findOfficialTeamName(rawName) {
+            const normTarget = normalizeTeamKey(rawName);
+            for (let i = 1; i <= TOTAL_TEAMS; i++) {
+                if (teamNames[i] && normalizeTeamKey(teamNames[i]) === normTarget) {
+                    return { idx: i, name: teamNames[i] };
+                }
+            }
+            return null;
+        }
+
+        function findOrCreatePlayer(teamName, rawPlayerName, role) {
+            const normKey = normalizePlayerKey(rawPlayerName);
+            let existing = players.find(p =>
+                p.team === teamName &&
+                p.type === role &&
+                normalizePlayerKey(p.name) === normKey
+            );
+
+            if (!existing) {
+                const cleanDisplayName = rawPlayerName.replace(/\s*\(p\)\s*$/i, '').trim();
+                existing = {
+                    name: cleanDisplayName,
+                    team: teamName,
+                    type: role,
+                    vb: 0, h: 0, d2b: 0, d3b: 0, hr: 0, bb: 0, k: 0, sf: 0, ci: 0, ca: 0
+                };
+                if (role === 'Lanzador') {
+                    Object.assign(existing, { jl: 0, jg: 0, jp: 0, js: 0, ip: 0, h: 0, cl: 0, bb: 0, k: 0 });
+                }
+                players.push(existing);
+                return { player: existing, created: true };
+            }
+            return { player: existing, created: false };
+        }
+
+        function importMatchSheetJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const feedbackEl = document.getElementById('matchImportFeedback');
+                try {
+                    const sheet = JSON.parse(e.target.result);
+
+                    if (!sheet.teams || !sheet.teams.away || !sheet.teams.home) {
+                        throw new Error("El archivo no corresponde al formato de la App de Anotación.");
+                    }
+
+                    const awayInfo = findOfficialTeamName(sheet.teams.away.name);
+                    const homeInfo = findOfficialTeamName(sheet.teams.home.name);
+
+                    if (!awayInfo || !homeInfo) {
+                        throw new Error(`No se reconocieron los equipos (${sheet.teams.away.name} vs ${sheet.teams.home.name}). Verifica que coincidan con los nombres oficiales de la liga.`);
+                    }
+
+                    let battersUpdated = 0;
+                    let pitchersUpdated = 0;
+                    let newPlayersCreated = [];
+
+                    ['away', 'home'].forEach(side => {
+                        const teamSheet = sheet.teams[side];
+                        const officialTeamName = side === 'away' ? awayInfo.name : homeInfo.name;
+
+                        // 1. Sumar estadísticas de Bateadores (todos los que tuvieron turno o anotaron/corrieron)
+                        (teamSheet.allPlayers || []).forEach(p => {
+                            if (p.isFlex) return; // Pitcher FLEX no batea
+                            const st = p.stats || {};
+                            const hadActivity = (st.AB || 0) > 0 || (st.R || 0) > 0 || (st.BB || 0) > 0 || (st.SF || 0) > 0 || (st.RBI || 0) > 0;
+                            if (!hadActivity) return;
+
+                            const { player, created } = findOrCreatePlayer(officialTeamName, p.name, 'Bateador');
+                            if (created) newPlayersCreated.push(`${player.name} (${officialTeamName} - Bateador)`);
+
+                            player.vb  = (player.vb  || 0) + (st.AB  || 0);
+                            player.ca  = (player.ca  || 0) + (st.R   || 0);
+                            player.h   = (player.h   || 0) + (st.H   || 0);
+                            player.d2b = (player.d2b || 0) + (st['2B'] || 0);
+                            player.d3b = (player.d3b || 0) + (st['3B'] || 0);
+                            player.hr  = (player.hr  || 0) + (st.HR  || 0);
+                            player.ci  = (player.ci  || 0) + (st.RBI || 0);
+                            player.bb  = (player.bb  || 0) + (st.BB  || 0);
+                            player.k   = (player.k   || 0) + (st.SO  || 0);
+                            player.sf  = (player.sf  || 0) + (st.SF  || 0);
+                            battersUpdated++;
+                        });
+
+                        // 2. Sumar estadísticas de Lanzadores
+                        (teamSheet.pitchers || []).forEach(pit => {
+                            if ((pit.outsRecorded || 0) === 0 && (pit.H || 0) === 0 && (pit.BB || 0) === 0 && !pit.decision) return;
+
+                            const { player, created } = findOrCreatePlayer(officialTeamName, pit.name, 'Lanzador');
+                            if (created) newPlayersCreated.push(`${player.name} (${officialTeamName} - Lanzador)`);
+
+                            player.jl = (player.jl || 0) + 1;
+                            if (pit.decision === 'W') player.jg = (player.jg || 0) + 1;
+                            if (pit.decision === 'L') player.jp = (player.jp || 0) + 1;
+                            if (pit.decision === 'SV') player.js = (player.js || 0) + 1;
+
+                            player.ip = outsToIp(ipToOuts(player.ip || 0) + (pit.outsRecorded || 0));
+                            player.h  = (player.h  || 0) + (pit.H  || 0);
+                            // Usa carreras limpias (ER) si existen, o carreras (R) como respaldo
+                            const earnedRuns = pit.ER !== undefined ? pit.ER : (pit.R || 0);
+                            player.cl = (player.cl || 0) + earnedRuns;
+                            player.bb = (player.bb || 0) + (pit.BB || 0);
+                            player.k  = (player.k  || 0) + (pit.SO || 0);
+                            pitchersUpdated++;
+                        });
+                    });
+
+                    // 3. Actualizar marcador en el calendario si existe el duelo pendiente
+                    const awayRuns = sheet.teams.away.runs || 0;
+                    const homeRuns = sheet.teams.home.runs || 0;
+                    let gameLogMsg = `Marcador registrado: ${awayInfo.name} ${awayRuns} - ${homeRuns} ${homeInfo.name}.`;
+
+                    const matchingPending = games.find(g =>
+                        g.status === 'pending' &&
+                        ((g.homeIdx === homeInfo.idx && g.visitorIdx === awayInfo.idx) ||
+                         (g.homeIdx === awayInfo.idx && g.visitorIdx === homeInfo.idx))
+                    );
+
+                    if (matchingPending) {
+                        if (matchingPending.homeIdx === homeInfo.idx) {
+                            matchingPending.scoreHome = homeRuns;
+                            matchingPending.scoreVisitor = awayRuns;
+                        } else {
+                            matchingPending.scoreHome = awayRuns;
+                            matchingPending.scoreVisitor = homeRuns;
+                        }
+                        matchingPending.status = 'finished';
+                        gameLogMsg += ` (Partido #${matchingPending.id} del calendario actualizado a Finalizado).`;
+                    }
+
+                    saveData();
+                    calculateStandings();
+                    adminUpdatePlayerDropdown();
+                    renderAll();
+
+                    feedbackEl.className = "mt-4 bg-emerald-950/80 border border-emerald-400/60 text-emerald-200 rounded-2xl p-4 text-xs space-y-1";
+                    feedbackEl.innerHTML = `
+                        <p class="font-black text-emerald-300 text-sm">✅ ¡Juego importado y sumado con éxito!</p>
+                        <p>• ${gameLogMsg}</p>
+                        <p>• Jugadores actualizados: <strong>${battersUpdated} bateadores</strong> y <strong>${pitchersUpdated} lanzadores</strong>.</p>
+                        ${newPlayersCreated.length ? `<p class="text-amber-300">• Nuevos registros creados automáticamente: ${newPlayersCreated.join(', ')}</p>` : ''}
+                    `;
+                    feedbackEl.classList.remove('hidden');
+                } catch (err) {
+                    feedbackEl.className = "mt-4 bg-red-950/80 border border-red-400/60 text-red-200 rounded-2xl p-4 text-xs";
+                    feedbackEl.innerHTML = `<p class="font-bold">❌ Error al importar juego: ${err.message}</p>`;
+                    feedbackEl.classList.remove('hidden');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
         }
 
         function finishGame(id) {
